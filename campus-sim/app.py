@@ -305,7 +305,8 @@ elif menu == "🔀 선택지":
     )
     draft = load_draft()
     count = st.radio(
-        "비교할 선택지 수", [1, 2, 3], index=min(len(st.session_state.scenarios) or 3, 3) - 1,
+        "비교할 선택지 수", list(range(1, scenario_mod.MAX_OPTIONS + 1)),
+        index=min(len(st.session_state.scenarios) or 3, scenario_mod.MAX_OPTIONS) - 1,
         horizontal=True, format_func=lambda n: f"{n}개",
     )
     ensure_draft(count)

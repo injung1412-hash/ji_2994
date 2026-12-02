@@ -39,6 +39,15 @@ class ProfileScenarioTest(unittest.TestCase):
         with self.assertRaises(ValueError):
             scenario.build_scenarios([{"scenario_option": "", "scenario_hours": 1}])
 
+    def test_up_to_five_options(self):
+        names = scenario.SUGGESTED_OPTIONS
+        five = [{"scenario_option": n, "scenario_hours": 5} for n in names[:5]]
+        self.assertEqual(len(scenario.build_scenarios(five)), 5)
+        rows = simulation.run(PROFILE, scenario.build_scenarios(five), ask=lambda _: "")["rows"]
+        self.assertEqual(len(compare.compare(rows, PROFILE["weekly_free_hours"])["rows"]), 5)
+        with self.assertRaises(ValueError):
+            scenario.build_scenarios(five + [{"scenario_option": "봉사활동", "scenario_hours": 5}])
+
     def test_save_plan_writes_ten_items_and_updates_same_option(self):
         with tempfile.TemporaryDirectory() as tmp:
             path = Path(tmp) / "simulation_log.csv"
