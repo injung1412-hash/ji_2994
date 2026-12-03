@@ -26,6 +26,16 @@ BASE_CREDITS = 18       # 기준 수강 학점
 CREDIT_WEIGHT = 0.01    # 기준보다 1학점 많을 때 학점 변화
 STUDY_WEIGHT = 0.01     # 공부 시간 1시간당 학점 변화 (공부형 선택지에만 적용)
 GPA_MIN, GPA_MAX = 0.0, 4.5
+# 민감도 분석(기말 피드백 R2): 가정한 기준값을 이만큼 바꿔도 선택지 순위가 같은지 확인합니다(3 × 3 × 3 = 27가지).
+SENSITIVITY = {"spare": (0.5, 0.6, 0.7), "hour": (0.01, 0.02, 0.03), "study": (0.005, 0.01, 0.02)}
+# 기준값의 근거(보고서 4.2절과 같은 내용). 계수의 크기는 가정이고, 방향만 연구 결과에 맞췄습니다.
+BASIS = [
+    ("여유 비율", "0.6", "자유 시간의 60%는 남아야 학점 유지", "주 15시간 넘게 일하면 학업에 부정적이라는 연구 → 보수적으로 설정"),
+    ("시간당 변화", "0.02", "여유 1시간이 줄면 −0.02", "근로 시간이 길수록 학점이 낮아지는 방향, 효과는 작음 → 작은 값"),
+    ("공부 효과", "0.01", "공부 1시간당 +0.01", "공부 시간과 학업 성취는 작은 ~ 중간 크기의 양(+)의 관계(메타분석) → 작은 값"),
+    ("수강 학점", "18 · 0.01", "18학점 넘는 1학점마다 −0.01", "학기당 일반적인 최대 수강 학점을 기준선으로 둔 가정"),
+    ("보정 폭", "±0.3", "내 기록 · AI 보정의 한계", "학점 한 단계(0.5)보다 작게 해 계산식 결과를 뒤집지 않게 함"),
+]
 AI_LIMIT = 0.3          # AI 보정 폭 한계
 NO_AI = "AI 보정 없음"
 
@@ -77,6 +87,34 @@ def split_hours(scenario_option, scenario_hours) -> tuple:
     return activities, study, other
 
 
+def formula(gpa, credits, free, other, study, spare=SPARE_RATIO, hour=HOUR_WEIGHT, study_weight=STUDY_WEIGHT) -> float:
+    """계산식 본체(제한 · 반올림 전). 민감도 분석에서 기준값만 바꿔 다시 씁니다."""
+    return gpa + (free - other - free * spare) * hour + study * study_weight - (credits - BASE_CREDITS) * CREDIT_WEIGHT
+
+
+def sensitivity(profile: dict, rows: list) -> dict:
+    """가정한 기준값 세 개를 바꾼 27가지 조합에서 선택지 순위가 기본값과 같은지 셉니다.
+    내 기록 보정은 모든 선택지에 같은 값을 더하므로 순위를 바꾸지 않아 빼고, AI 보정도 빼고 계산식만 봅니다."""
+    gpa, credits, free = float(profile["current_gpa"]), float(profile["course_credits"]), float(profile["weekly_free_hours"])
+    parts = []
+    for row in rows:
+        _, study_hours, other = split_hours(row["scenario_option"], row["scenario_hours"])
+        parts.append((other, min(study_hours, max(free - other, 0.0))))
+
+    def order(values):
+        return tuple(sorted(range(len(values)), key=lambda i: (-values[i], i)))
+
+    def values_for(spare, hour, study_weight):
+        return [round(clamp_gpa(formula(gpa, credits, free, o, s, spare, hour, study_weight)), 2) for o, s in parts]
+
+    base_order = order(values_for(SPARE_RATIO, HOUR_WEIGHT, STUDY_WEIGHT))
+    combos = [(a, b, c) for a in SENSITIVITY["spare"] for b in SENSITIVITY["hour"] for c in SENSITIVITY["study"]]
+    results = [values_for(*combo) for combo in combos]
+    same = sum(order(values) == base_order for values in results)
+    ranges = [(min(v[i] for v in results), max(v[i] for v in results)) for i in range(len(rows))]
+    return {"combos": len(combos), "same_order": same, "ranges": ranges, "order": list(base_order)}
+
+
 def base_gpa(current_gpa, course_credits, weekly_free_hours, scenario_hours, scenario_option="") -> tuple:
     """보정 전 예상 학점과 계산 근거를 돌려줍니다. 같은 입력에는 항상 같은 값이 나옵니다.
 
@@ -86,8 +124,7 @@ def base_gpa(current_gpa, course_credits, weekly_free_hours, scenario_hours, sce
     gpa, credits, free = float(current_gpa), float(course_credits), float(weekly_free_hours)
     _, study_hours, other = split_hours(scenario_option, scenario_hours)
     study = min(study_hours, max(free - other, 0.0))
-    credit_part = (credits - BASE_CREDITS) * CREDIT_WEIGHT
-    raw = gpa + (free - other - free * SPARE_RATIO) * HOUR_WEIGHT + study * STUDY_WEIGHT - credit_part
+    raw = formula(gpa, credits, free, other, study)
     credit_text = f" − ({number_text(credits)} − {BASE_CREDITS})×{CREDIT_WEIGHT} = {number_text(raw)}"
     if study_hours == 0:      # 공부 외 활동만: 이전과 같은 식
         evidence = (
@@ -158,6 +195,7 @@ def calculate(profile: dict, scenario: dict, correction: float = 0.0) -> dict:
         "all_study": all(a["study"] for a in activities),
         "scenario_hours": hours,
         "scenario_condition": scenario.get("scenario_condition", ""),
+        "priority": scenario.get("priority", "보통"),
         "free_left": free_left(profile["weekly_free_hours"], hours),
         "base_gpa": value,
         "evidence": evidence,

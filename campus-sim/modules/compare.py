@@ -35,6 +35,7 @@ def table_rows(table: dict) -> list:
     return [
         {
             "선택지": row["scenario_option"],
+            "우선순위": row.get("priority", "보통"),
             "투입 시간": f"{row['scenario_hours']:g}시간",
             "시간 유형": time_type(row),
             "남는 자유 시간": f"{row['free_left']:g}시간",
