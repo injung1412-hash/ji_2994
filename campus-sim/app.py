@@ -105,6 +105,7 @@ def load_draft() -> list:
                     for clean, forced in [scenario_mod.split_mark(name)]
                 ],
                 "cond": s["scenario_condition"],
+                "prio": s.get("priority", scenario_mod.DEFAULT_PRIORITY),
             }
             for s in st.session_state.scenarios
         ]
@@ -114,7 +115,9 @@ def load_draft() -> list:
 def ensure_draft(count: int) -> None:
     draft = st.session_state.draft
     while len(draft) < count:
-        draft.append({"acts": [new_activity(scenario_mod.SUGGESTED_OPTIONS[len(draft)])], "cond": ""})
+        draft.append(
+            {"acts": [new_activity(scenario_mod.SUGGESTED_OPTIONS[len(draft)])], "cond": "", "prio": scenario_mod.DEFAULT_PRIORITY}
+        )
 
 
 def sync_draft() -> None:
@@ -128,6 +131,7 @@ def sync_draft() -> None:
                 act["name"] = st.session_state.get(f"an_{act['id']}", act["name"])
             act["hours"] = st.session_state.get(f"ah_{act['id']}", act["hours"])
         option["cond"] = st.session_state.get(f"cond_{i}", option["cond"])
+        option["prio"] = st.session_state.get(f"prio_{i}", option.get("prio", scenario_mod.DEFAULT_PRIORITY))
 
 
 def add_activity(i: int) -> None:
@@ -259,6 +263,8 @@ if menu == "🏠 홈":
 
     st.subheader("이렇게 써요")
     ui.flow()
+    st.subheader("언제 쓰나요 — 한 학기 4번")
+    ui.moments()
     st.caption("결정은 AI가 아니라 사용자가 합니다. 예상 학점은 추정치입니다.")
 
 
@@ -367,6 +373,13 @@ elif menu == "🔀 선택지":
                 disabled=len(acts) >= scenario_mod.MAX_ACTIVITIES, use_container_width=True,
             )
             ui.activity_total(c2, total, study, profile["weekly_free_hours"])
+            levels = list(scenario_mod.PRIORITY_LEVELS)
+            st.radio(
+                "⭐ 우선순위 (나에게 얼마나 중요한가요?)", levels,
+                index=levels.index(option.get("prio", scenario_mod.DEFAULT_PRIORITY)),
+                key=f"prio_{i}", horizontal=True,
+                help="학점 계산에는 넣지 않고, 보고서에서 '중요한 선택지가 학점 · 시간 면에서 어떤지'를 함께 정리합니다.",
+            )
             with st.expander("📝 세부 조건 (선택)", expanded=bool(option["cond"])):
                 st.text_area(
                     "세부 조건 (글)", option["cond"], key=f"cond_{i}", height=80, label_visibility="collapsed",
@@ -376,6 +389,7 @@ elif menu == "🔀 선택지":
             {
                 "activities": [{"name": n, "hours": h, "study": k} for n, h, k in zip(names, hours, kinds)],
                 "scenario_condition": st.session_state.get(f"cond_{i}", ""),
+                "priority": st.session_state.get(f"prio_{i}", scenario_mod.DEFAULT_PRIORITY),
             }
         )
     sync_draft()   # 다른 화면에 다녀와도 입력한 내용이 남도록
@@ -446,6 +460,21 @@ elif menu == "📊 결과":
                 st.write(f"**보정 이유**: {row['reason']}")
                 if row["scenario_condition"]:
                     st.caption(f"세부 조건: {row['scenario_condition']}")
+        st.markdown(
+            "**📖 기준값의 근거** (크기는 가정, 방향은 연구 결과에 맞춤)\n"
+            + "\n".join(f"- **{a} {b}** — {c}. {d}" for a, b, c, d in simulation_mod.BASIS)
+        )
+        if len(table["rows"]) >= 2:
+            sens = simulation_mod.sensitivity(st.session_state.profile, table["rows"])
+            first = table["rows"][sens["order"][0]]
+            st.markdown(
+                f"**🔍 민감도 분석 — 내 선택지로 계산**: 여유 비율 0.5 ~ 0.7 · 시간당 변화 0.01 ~ 0.03 · 공부 효과 0.005 ~ 0.02를 바꾼 "
+                f"**{sens['combos']}가지 조합 중 {sens['same_order']}가지**에서 선택지 순위가 지금과 같습니다"
+                f" (계산식 기준 1위: {ui.label(first)})."
+            )
+            st.caption(" · ".join(
+                f"{ui.label(row)} {low:.2f} ~ {high:.2f}" for row, (low, high) in zip(table["rows"], sens["ranges"])
+            ) + " (조합별 보정 전 예상 학점 범위)")
         st.caption(
             f"기준값({simulation_mod.SPARE_RATIO}, {simulation_mod.HOUR_WEIGHT}, {simulation_mod.BASE_CREDITS}, "
             f"{simulation_mod.CREDIT_WEIGHT}, 공부 {simulation_mod.STUDY_WEIGHT})과 AI 보정 폭 ±{simulation_mod.AI_LIMIT}은 검증 전 가정입니다."

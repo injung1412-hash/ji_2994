@@ -20,6 +20,10 @@ PRESET_OTHER = ["인턴 병행", "아르바이트", "동아리 확대", "학생�
 PRESET_ACTIVITIES = PRESET_STUDY + PRESET_OTHER
 MAX_OPTIONS = 5             # 한 번에 비교할 선택지 수(기말 발표 피드백 반영: 3 → 5)
 MAX_ACTIVITIES = 5          # 한 선택지 안의 활동 수
+# 선택지 우선순위(기말 피드백 · AI 상담 설문 반영): 학점 계산식에는 넣지 않고 보고서 정리에만 씁니다.
+# CSV 10개 항목은 늘리지 않으므로 기록 파일에는 저장하지 않습니다.
+PRIORITY_LEVELS = ("높음", "보통", "낮음")
+DEFAULT_PRIORITY = "보통"
 ACTIVITY_JOIN = " + "
 ACTIVITY_RE = re.compile(r"^(.+?)\((\d+(?:\.\d+)?)\)$")
 
@@ -128,8 +132,12 @@ def build_scenarios(items: list) -> list:
                 "시간만 다른 경우는 선택지 하나로 비교하거나 활동 이름을 다르게 적어 주세요."
             )
         seen[key] = number
+        priority = item.get("priority") or DEFAULT_PRIORITY
+        if priority not in PRIORITY_LEVELS:
+            raise ValueError(f"선택지 {number}의 우선순위는 {' · '.join(PRIORITY_LEVELS)} 중 하나로 골라야 합니다.")
         scenarios.append(
-            {"scenario_option": option, "scenario_hours": float(hours), "scenario_condition": condition}
+            {"scenario_option": option, "scenario_hours": float(hours), "scenario_condition": condition,
+             "priority": priority}
         )
     return scenarios
 

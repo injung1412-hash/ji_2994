@@ -542,5 +542,69 @@ class CounselTest(unittest.TestCase):
         self.assertIn("조금만 더 적어", counsel.offline_reply("왜?", history=[{"role": "user", "content": "왜?"}]))
 
 
+
+class FeedbackFeatureTest(unittest.TestCase):
+    """기말 발표 피드백 · AI 상담 설문 반영: 우선순위, 계산식 근거 · 민감도 분석"""
+
+    def rows_with(self, priorities):
+        items = [
+            {"scenario_option": n, "scenario_hours": h, "priority": p}
+            for n, h, p in zip(["인턴 병행", "학점 집중", "동아리 확대"], [15, 5, 10], priorities)
+        ]
+        built = scenario.build_scenarios(items)
+        rows = simulation.run(PROFILE, built, ask=no_ai)["rows"]
+        return built, compare.compare(rows, PROFILE["weekly_free_hours"])
+
+    def test_priority_default_and_validation(self):
+        built = scenario.build_scenarios([{"scenario_option": "인턴 병행", "scenario_hours": 15}])
+        self.assertEqual(built[0]["priority"], "보통")
+        with self.assertRaises(ValueError):
+            scenario.build_scenarios([{"scenario_option": "인턴 병행", "scenario_hours": 15, "priority": "최고"}])
+
+    def test_priority_not_saved_and_gpa_unchanged(self):
+        built, table = self.rows_with(["높음", "낮음", "보통"])
+        self.assertEqual([r["expected_gpa"] for r in table["rows"]], [3.7, 4.05, 3.8])   # 계산식은 그대로
+        self.assertEqual(list(scenario.plan_row(PROFILE, built[0])), scenario.LOG_FIELDS)   # CSV 10칸 그대로
+        self.assertEqual(compare.table_rows(table)[0]["우선순위"], "높음")
+
+    def test_priority_report_section(self):
+        _, plain = self.rows_with(["보통", "보통", "보통"])
+        self.assertNotIn("우선순위와 함께 보기", report.make_report(plain))
+        _, table = self.rows_with(["높음", "낮음", "보통"])
+        text = report.make_report(table)
+        self.assertIn("우선순위와 함께 보기", text)
+        self.assertIn("인턴 병행(높음) → 동아리 확대(보통) → 학점 집중(낮음)", text)
+        self.assertIn("0.35 낮습니다", text)              # 4.05 - 3.70
+        self.assertIn("우선순위는 낮게 두었습니다", text)   # 학점 집중: 학점 최고인데 낮음
+
+    def test_priority_short_warning(self):
+        built = scenario.build_scenarios([
+            {"scenario_option": "인턴 병행", "scenario_hours": 30, "priority": "높음"},
+            {"scenario_option": "학점 집중", "scenario_hours": 5},
+        ])
+        rows = simulation.run(PROFILE, built, ask=no_ai)["rows"]
+        text = report.make_report(compare.compare(rows, PROFILE["weekly_free_hours"]))
+        self.assertIn("우선순위가 높지만 시간이 5시간 부족합니다", text)
+
+    def test_formula_refactor_same_values(self):
+        self.assertEqual(simulation.base_gpa(3.8, 18, 25, 15, "인턴 병행")[0], 3.7)
+        self.assertEqual(simulation.base_gpa(3.8, 18, 25, 5, "학점 집중")[0], 4.05)
+        self.assertEqual(simulation.base_gpa(3.8, 18, 25, 10, "동아리 확대")[0], 3.8)
+
+    def test_sensitivity_27_combos(self):
+        _, table = self.rows_with(["보통"] * 3)
+        sens = simulation.sensitivity(PROFILE, table["rows"])
+        self.assertEqual(sens["combos"], 27)
+        self.assertEqual(sens["same_order"], 27)          # 보고서 4.3절: 27가지 모두 순위 같음
+        self.assertEqual(sens["order"], [1, 2, 0])        # 학점 집중 > 동아리 확대 > 인턴 병행
+        self.assertEqual(sens["ranges"], [(3.57, 3.77), (3.9, 4.27), (3.72, 3.88)])
+        self.assertEqual(len(simulation.BASIS), 5)
+
+    def test_priority_not_sent_to_ai(self):
+        _, table = self.rows_with(["높음", "낮음", "보통"])
+        self.assertNotIn("우선순위", simulation.build_ai_input(PROFILE, table["rows"], []))
+        self.assertNotIn("priority", simulation.build_ai_input(PROFILE, table["rows"], []))
+
+
 if __name__ == "__main__":
     unittest.main()

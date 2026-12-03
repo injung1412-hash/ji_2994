@@ -252,6 +252,20 @@ def flow() -> None:
     html(f'<div class="cs-flow">{cells}</div>')
 
 
+def moments() -> None:
+    """언제 쓰나요(기말 피드백 R1): 결정이 필요한 네 번의 순간. 소개 카드(cs-flow)와 같은 모양을 씁니다."""
+    steps = [
+        ("📅", "① 수강 신청 전", "5분", "선택지 최대 5개 비교"),
+        ("💼", "② 인턴 · 알바 제안", "3분", "목표 학점으로 시간 역산"),
+        ("📝", "③ 중간고사 뒤", "2분", "학기 중 점검 · 상담"),
+        ("🎓", "④ 학기 말", "1분", "실제 결과 기록"),
+    ]
+    cells = "".join(
+        f'<div><div class="e">{e}</div><div class="n">{n}</div><b>{b}</b><p>{p}</p></div>' for e, n, b, p in steps
+    )
+    html(f'<div class="cs-flow">{cells}</div>')
+
+
 def chips(items: list) -> None:
     html('<div class="cs-chips">' + "".join(f'<span class="cs-chip">{escape(k)} <b>{escape(v)}</b></span>' for k, v in items) + "</div>")
 
