@@ -4,6 +4,7 @@ import subprocess
 import sys
 import threading
 import webbrowser
+from html import escape
 
 import streamlit as st
 
@@ -22,6 +23,7 @@ if __name__ == "__main__" and not st.runtime.exists():
     sys.exit()
 
 
+from modules import assist as assist_mod
 from modules import compare as compare_mod
 from modules import counsel as counsel_mod
 from modules import feedback as feedback_mod
@@ -62,6 +64,7 @@ def run_simulation() -> None:
     st.session_state.ai_status = result["ai_status"]
     st.session_state.personal = result["personal"]
     st.session_state.range_info = result["range"]
+    st.session_state.pop("ai_summary", None)   # 결과가 바뀌면 지난 AI 요약은 지웁니다
 
 
 def new_activity(name: str = "", hours=None, study=None) -> dict:
@@ -183,18 +186,84 @@ def confirm_clear() -> None:
         st.rerun()
 
 
-def target_input(container, key: str) -> float:
+def target_input(container, key: str, label: str = "🎯 목표 학점") -> float:
     """목표 학점 입력칸. 화면을 옮겨 다녀도 마지막에 넣은 값을 기억합니다."""
     default = st.session_state.get("target_value")
     if default is None:
         profile = st.session_state.profile
         default = float(profile["current_gpa"]) if profile else 3.5
     value = container.number_input(
-        "🎯 목표 학점", 0.0, 4.5, float(default), step=0.05, format="%.2f", key=key,
+        label, 0.0, 4.5, float(default), step=0.05, format="%.2f", key=key,
         help="장학금 기준처럼 지키고 싶은 학점을 넣으세요.",
     )
     st.session_state.target_value = value
     return value
+
+
+def ai_badge() -> str:
+    return '<span class="cs-pill info">✨ AI 생성 · 예시 응답</span>'
+
+
+def basis_box(basis: dict) -> None:
+    with st.expander("🔎 근거 보기"):
+        st.markdown("\n".join(f"- **{k}**: {v}" for k, v in basis.items()))
+
+
+def ai_panel(table: dict) -> None:
+    """5주차 AX 실습: ① AI 학기 요약(Assisted) ③ AI 제안 카드(Augmented). 결정은 사용자가 합니다."""
+    profile = st.session_state.profile
+    with st.container(border=True):
+        c1, c2 = st.columns([3, 1], vertical_alignment="center")
+        c1.markdown("**✨ AI 학기 요약** — 누르면 비교 결과를 3줄로 정리합니다.")
+        if c2.button("요약 만들기", use_container_width=True, key="ai_summary_btn"):
+            with st.spinner("분석 중…"):
+                made = assist_mod.summary(table, profile)
+            st.session_state.ai_summary = made
+            assist_mod.log_use(assist_mod.FEATURE_SUMMARY, f"선택지 {len(table['rows'])}개 · 자유 시간 {table['weekly_free_hours']:g}시간", " / ".join(made["lines"]))
+        made = st.session_state.get("ai_summary")
+        if made:
+            ui.html(f'<div class="cs-badges">{ai_badge()}</div>')
+            st.markdown("\n".join(f"{n}. {line}" for n, line in enumerate(made["lines"], 1)))
+            basis_box(made["basis"])
+
+    with st.container(border=True):
+        st.markdown(f"**💡 AI 제안** — {assist_mod.RULE_TEXT}합니다. 승인하기 전에는 계획 표가 바뀌지 않습니다.")
+        target = target_input(st, "target_suggest", "🎯 제안 기준 목표 학점")
+        item = assist_mod.suggest(table, profile, target, assist_mod.decided_keys())
+        done = st.session_state.pop("ai_decided", None)
+        if done:
+            st.success(done, icon="✅")
+            plan = assist_mod.plan_rows()
+            if plan:
+                st.markdown(f"**📌 확정한 계획 ({len(plan)}건)** — 승인 · 수정한 제안만 들어갑니다.")
+                st.dataframe([{k: r[k] for k in ("선택지", "바꿀 내용", "시간(주)")} for r in plan], hide_index=True, use_container_width=True)
+        if item is None:
+            st.info("지금은 제안할 내용이 없습니다. 모든 선택지가 목표와 시간 안에 들어가거나, 이미 결정했습니다.")
+            return
+        ui.html(f'<div class="cs-badges">{ai_badge()}</div>')
+        ui.callout("💡", escape(item["text"]))
+        basis_box({**item["basis"], "제안 규칙": assist_mod.RULE_TEXT})
+        c1, c2, c3 = st.columns(3, vertical_alignment="bottom")
+        c1.caption("제안대로 계획에 더합니다.")
+        if c1.button("✅ 승인", type="primary", use_container_width=True, key="ai_ok"):
+            assist_mod.decide(item, "승인")
+            st.session_state.ai_decided = f"승인했습니다. 확정한 계획에 '{item['option']} · {item['kind']} {item['hours']:g}시간'을 더했습니다."
+            st.rerun()
+        hours = c2.number_input("✏️ 수정: 바꿀 시간(주)", 0.5, 168.0, float(item["hours"]), step=0.5, key=f"ai_edit_hours_{item['key']}")
+        if c2.button("✏️ 수정해서 추가", use_container_width=True, key="ai_edit"):
+            assist_mod.decide(item, "수정", hours=hours)
+            st.session_state.ai_decided = f"수정해서 확정한 계획에 '{item['option']} · {item['kind']} {hours:g}시간'을 더했습니다."
+            st.rerun()
+        reason = c3.text_input("❌ 거절 이유 (한 줄)", key="ai_reject_reason", placeholder="예: 인턴 시간은 이미 정해 둠")
+        if c3.button("❌ 거절", use_container_width=True, key="ai_reject"):
+            try:
+                assist_mod.decide(item, "거절", reason=reason)
+            except ValueError as error:
+                st.error(str(error))
+            else:
+                st.session_state.ai_decided = "거절 이유를 AI 사용 기록에 남겼습니다. 계획 표는 바뀌지 않았습니다."
+                st.session_state.pop("ai_reject_reason", None)
+                st.rerun()
 
 
 def safe_history() -> list:
@@ -426,6 +495,7 @@ elif menu == "📊 결과":
     for warning in table["warnings"]:
         st.error(warning)
     ui.option_cards(table)
+    ai_panel(table)
 
     def view_chart():
         c1, c2 = st.columns(2)
@@ -480,7 +550,22 @@ elif menu == "📊 결과":
             f"{simulation_mod.CREDIT_WEIGHT}, 공부 {simulation_mod.STUDY_WEIGHT})과 AI 보정 폭 ±{simulation_mod.AI_LIMIT}은 검증 전 가정입니다."
         )
 
-    views = {"📈 차트": view_chart, "🎯 목표": view_target, "📋 비교표": view_table, "🧮 계산 근거": view_reason}
+    def view_records():
+        st.markdown("**📌 확정한 계획** — AI 제안을 승인 · 수정했을 때만 한 줄씩 더해집니다.")
+        plan = assist_mod.plan_rows()
+        if plan:
+            st.dataframe(plan, hide_index=True, use_container_width=True)
+        else:
+            st.caption("아직 확정한 계획이 없습니다.")
+        st.markdown("**🗂️ AI 사용 기록** — AI 기능을 쓸 때마다 시간 · 기능 · 입력 · 결과 · 나의 결정이 남습니다.")
+        log = assist_mod.ai_log()
+        if log:
+            st.dataframe(list(reversed(log)), hide_index=True, use_container_width=True)
+        else:
+            st.caption("아직 AI 사용 기록이 없습니다.")
+
+    views = {"📈 차트": view_chart, "🎯 목표": view_target, "📋 비교표": view_table, "🧮 계산 근거": view_reason,
+             "📌 계획 · AI 기록": view_records}
     try:   # 목표 학점을 바꿔 화면이 다시 그려져도 보던 탭을 그대로 둡니다(Streamlit 1.67+)
         tabs = st.tabs(list(views), key="result_tab", on_change="rerun")
     except TypeError:   # 탭이 선택을 기억하지 못하는 이전 버전: 선택을 기억하는 버튼 묶음으로 대신합니다
@@ -594,6 +679,7 @@ elif menu == "💬 AI 상담":
                 answer = counsel_mod.offline_reply(question, history=chat, **context_args)
                 st.markdown(answer)
         chat.append({"role": "assistant", "content": answer})
+        assist_mod.log_use(assist_mod.FEATURE_COUNSEL, question, answer)   # 5주차: AI 사용 기록
 
     if chat and st.button("🗑️ 대화 지우기"):
         st.session_state.counsel = []

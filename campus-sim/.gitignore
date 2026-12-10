@@ -3,3 +3,5 @@ ai_config.ini
 data/simulation_log.csv
 __pycache__/
 *.pyc
+data/ai_log.csv
+data/ai_plan.csv
