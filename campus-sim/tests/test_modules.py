@@ -6,7 +6,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
-from modules import compare, counsel, feedback, profile, report, scenario, simulation
+from modules import assist, compare, counsel, feedback, profile, report, scenario, simulation
 
 PROFILE = profile.build_profile("2026-2", 3.8, 18, 25)
 
@@ -608,3 +608,79 @@ class FeedbackFeatureTest(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class AxAssistTest(unittest.TestCase):
+    """5주차 AX 실습: AI 학기 요약(Assisted) · AI 제안 카드(Augmented) · 근거 · AI 사용 기록"""
+
+    def setUp(self):
+        self.tmp = tempfile.TemporaryDirectory()
+        self.log = Path(self.tmp.name) / "ai_log.csv"
+        self.plan = Path(self.tmp.name) / "ai_plan.csv"
+
+    def tearDown(self):
+        self.tmp.cleanup()
+
+    def table(self, priorities=("보통", "보통", "보통"), hours=(15, 5, 10)):
+        built = scenario.build_scenarios([
+            {"scenario_option": n, "scenario_hours": h, "priority": p}
+            for n, h, p in zip(["인턴 병행", "학점 집중", "동아리 확대"], hours, priorities)
+        ])
+        rows = simulation.run(PROFILE, built, ask=no_ai)["rows"]
+        return compare.compare(rows, PROFILE["weekly_free_hours"])
+
+    def test_summary_three_lines_match_table(self):
+        made = assist.summary(self.table(), PROFILE)
+        self.assertEqual(len(made["lines"]), 3)
+        self.assertIn("학점 집중(4.05)", made["lines"][1])
+        self.assertIn("인턴 병행(3.70)", made["lines"][1])
+        self.assertIn("자유 시간 안에", made["lines"][2])
+        self.assertEqual(set(made["basis"]), {"사용한 데이터", "참고한 기록", "계산 방식"})
+
+    def test_suggest_matches_target_back_calculation(self):
+        item = assist.suggest(self.table(), PROFILE, 3.9)
+        self.assertEqual(item["option"], "인턴 병행")
+        self.assertEqual((item["kind"], item["hours"]), ("공부 외 활동 줄이기", 10.0))   # 목표 탭: 인턴은 주 5시간까지
+        self.assertEqual(item["basis"]["바꾼 뒤 예상 학점"], "3.90")
+        study = assist.suggest(self.table(), PROFILE, 3.8)
+        self.assertEqual((study["kind"], study["hours"]), ("공부 시간 늘리기", 10.0))
+        self.assertEqual(simulation.gpa_for(PROFILE, 15, 10), 3.8)
+
+    def test_no_suggestion_when_all_fine(self):
+        self.assertIsNone(assist.suggest(self.table(), PROFILE, 3.0))
+
+    def test_priority_and_time_short_first(self):
+        self.assertEqual(assist.suggest(self.table(("보통", "보통", "높음")), PROFILE, 3.9)["option"], "동아리 확대")
+        short = assist.suggest(self.table(hours=(30, 5, 10)), PROFILE, 3.0)
+        self.assertEqual((short["option"], short["kind"], short["hours"]), ("인턴 병행", "공부 외 활동 줄이기", 5.0))
+
+    def test_plan_unchanged_until_approved(self):
+        item = assist.suggest(self.table(), PROFILE, 3.9)
+        self.assertEqual(assist.plan_rows(self.plan), [])
+        with self.assertRaises(ValueError):
+            assist.decide(item, "거절", reason=" ", log_path=self.log, plan_path=self.plan)
+        assist.decide(item, "거절", reason="인턴 시간은 이미 정해 둠", log_path=self.log, plan_path=self.plan)
+        self.assertEqual(assist.plan_rows(self.plan), [])                    # 거절: 계획 표 그대로
+        self.assertEqual(assist.ai_log(self.log)[-1]["나의 결정"], "거절: 인턴 시간은 이미 정해 둠")
+        assist.decide(item, "승인", log_path=self.log, plan_path=self.plan)
+        self.assertEqual(len(assist.plan_rows(self.plan)), 1)
+        self.assertIn("−10시간", assist.plan_rows(self.plan)[0]["바꿀 내용"])
+        assist.decide(item, "수정", hours=6, log_path=self.log, plan_path=self.plan)
+        self.assertEqual(assist.plan_rows(self.plan)[-1]["시간(주)"], "6")
+        self.assertEqual([r["나의 결정"] for r in assist.ai_log(self.log)][1:], ["승인", "수정(6시간)"])
+
+    def test_decided_suggestion_is_not_repeated(self):
+        table = self.table()
+        first = assist.suggest(table, PROFILE, 3.9)
+        assist.decide(first, "승인", log_path=self.log, plan_path=self.plan)
+        nxt = assist.suggest(table, PROFILE, 3.9, assist.decided_keys(self.log))
+        self.assertNotEqual(nxt["key"], first["key"])
+        self.assertEqual(nxt["option"], "동아리 확대")
+
+    def test_log_persists_and_has_five_columns(self):
+        assist.log_use(assist.FEATURE_SUMMARY, "선택지 3개", "요약", path=self.log)
+        assist.log_use(assist.FEATURE_COUNSEL, "질문", "답" * 500, path=self.log)
+        again = assist.ai_log(self.log)                                     # 파일에서 다시 읽어도 남아 있음
+        self.assertEqual(list(again[0]), assist.AI_LOG_FIELDS)
+        self.assertEqual([r["나의 결정"] for r in again], ["해당 없음", "해당 없음"])
+        self.assertLessEqual(len(again[1]["AI 결과"]), assist.TEXT_LIMIT)
