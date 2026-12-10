@@ -753,8 +753,29 @@ def fd_effects(key, item):
         if em:
             r["emp"] = fnum(emp_all[i, ks].sum())
         sector.append(r)
+    for i, r in enumerate(sector):
+        r["direct_ratio"] = fnum(safe_div(lv.Fd[i, ks].sum(), lv.x[i]) * 100) if lv.x[i] > 0 else None
+        r["dep_ratio"] = fnum(safe_div(prod_all[i, ks].sum(), lv.x[i]) * 100) if lv.x[i] > 0 else None
     sector.sort(key=lambda r: -(r["prod"] or 0))
-    return emit({"level": key, "label": lv.label, "items": items, "item": item, "sector": sector,
+    # 산업군별 합계(대분류 코드 기준 4개 산업군)
+    lmap = _large_map(lv)
+    fd_sel = lv.Fd[:, ks].sum(1)
+    pr_sel = prod_all[:, ks].sum(1)
+    em_sel = emp_all[:, ks].sum(1) if em else None
+    groups = []
+    for gname, mem in INDUSTRY4:
+        m = np.array([lmap.get(c) in mem for c in lv.codes])
+        g = {"name": gname, "fd": fnum(fd_sel[m].sum()), "fd_share": fnum(safe_div(fd_sel[m].sum(), fd_sel.sum()) * 100),
+             "prod": fnum(pr_sel[m].sum()), "prod_share": fnum(safe_div(pr_sel[m].sum(), pr_sel.sum()) * 100)}
+        if em:
+            g["emp"] = fnum(em_sel[m].sum())
+            g["emp_share"] = fnum(safe_div(em_sel[m].sum(), em_sel.sum()) * 100)
+        groups.append(g)
+    gt = {"name": "합계", "fd": fnum(fd_sel.sum()), "fd_share": 100.0, "prod": fnum(pr_sel.sum()), "prod_share": 100.0}
+    if em:
+        gt.update({"emp": fnum(em_sel.sum()), "emp_share": 100.0, "emp_per_tril": fnum(safe_div(em_sel.sum(), fd_sel.sum() / 1e6))})
+    groups.append(gt)
+    return emit({"level": key, "label": lv.label, "items": items, "item": item, "sector": sector, "groups": groups,
                  "employment": bool(em), "employment_exact": bool(em and em[2])})
 
 
@@ -916,6 +937,133 @@ def compare(basic_code, amount):
             tot = sum(b.x[b.idx[c]] for c in grp)
             members[key] = {"count": len(grp), "share": fnum(safe_div(xb, tot) * 100)}
     return emit({"basic": row, "amount": amount, "levels": out, "members": members})
+
+
+# ---------------------------------------------------------------- 8-1. 일괄 분석(보고서용)
+GOODS_LARGE = ["A", "B"] + _C(1, 14)          # 농림수산품·광산품·공산품 = 상품
+INDUSTRY4 = [  # 산업군(대분류 코드 기준)
+    ("농림어업·광업", ["A", "B"]), ("제조업", _C(1, 14)),
+    ("전기·가스·수도·건설", ["D", "E", "F"]), ("서비스업", list("GHIJKLMNOPQRST")),
+]
+
+
+def _large_map(lv):
+    """부문 코드 → 통합대분류 코드"""
+    if lv.key == "large":
+        return {c: c for c in lv.codes}
+    return AUX["parent"].get(lv.key, {})
+
+
+def _rank(a):
+    a = np.asarray(a, dtype=float)
+    order = np.argsort(a, kind="mergesort")
+    r = np.empty(len(a))
+    r[order] = np.arange(1, len(a) + 1)
+    for v in np.unique(a):            # 동순위는 평균 순위
+        m = a == v
+        if m.sum() > 1:
+            r[m] = r[m].mean()
+    return r
+
+
+def _spearman(a, b):
+    if len(a) < 3:
+        return None
+    ra, rb = _rank(a), _rank(b)
+    return float(np.corrcoef(ra, rb)[0, 1])
+
+
+def price_batch(key, rate):
+    """수입이 있는 모든 부문의 수입가격을 하나씩 r% 올렸을 때 물가 영향 일괄 계산."""
+    lv = LV[key]
+    r = float(rate) / 100.0
+    if not math.isfinite(r) or r == 0:
+        raise ValueError("0이 아닌 상승률을 입력하세요.")
+    lmap = _large_map(lv)
+    dp_all = r * (lv.Am @ lv.L)                   # k행 = 수입품 k 가격 상승 시 국산품 가격 변화
+    cons_d, cons_m = lv.Fd[:, 0], lv.Fm[:, 0]
+    den = cons_d.sum() + cons_m.sum()
+    indirect = dp_all @ cons_d / den * 100        # 생산비용 경로(국산품 가격 상승)
+    direct = r * cons_m / den * 100               # 직접 경로(가계의 수입품 직접 구입)
+    cons = indirect + direct
+    prod = dp_all @ lv.x / lv.x.sum() * 100
+    imp = lv.imp_tot
+    keep = [i for i in range(lv.n) if imp[i] > 0]
+    rows = []
+    for i in keep:
+        c = lv.codes[i]
+        rows.append({"code": c, "name": lv.names[i], "goods": lmap.get(c) in GOODS_LARGE,
+                     "imports": fnum(imp[i]), "consumer": fnum(cons[i]), "direct": fnum(direct[i]),
+                     "indirect": fnum(indirect[i]), "producer": fnum(prod[i]),
+                     "per_tril": fnum(cons[i] / (imp[i] / 1e6))})
+
+    def ranks(sub, field, name):
+        for k, rr in enumerate(sorted(sub, key=lambda q: -(q[field] or 0)), 1):
+            rr[name] = k
+    goods = [q for q in rows if q["goods"]]
+    ranks(rows, "consumer", "cons_rank_all")
+    ranks(rows, "imports", "imp_rank_all")
+    ranks(goods, "consumer", "cons_rank")
+    ranks(goods, "imports", "imp_rank")
+    bench = max(goods or rows, key=lambda q: q["imports"])   # 수입액 1위 품목을 기준(=1)으로
+    for q in rows:
+        q["rel_bench"] = fnum(safe_div(q["per_tril"], bench["per_tril"]))
+    rows.sort(key=lambda q: -(q["consumer"] or 0))
+    summary = {
+        "rate": r * 100, "n_all": len(rows), "n_goods": len(goods),
+        "spearman_goods": fnum(_spearman([q["imports"] for q in goods], [q["consumer"] for q in goods]), 4),
+        "spearman_all": fnum(_spearman([q["imports"] for q in rows], [q["consumer"] for q in rows]), 4),
+        "bench": {"code": bench["code"], "name": bench["name"]},
+    }
+    return emit({"level": key, "label": lv.label, "summary": summary, "rows": rows})
+
+
+def compare_all():
+    """산출이 있는 모든 기본부문의 생산유발계수를 소속 소·중·대분류 계수와 비교(집계 편의)."""
+    need = [k for k in LEVEL_ORDER if k not in LV]
+    if need or not AUX["cls"]:
+        raise ValueError("4개 분류와 부문분류표를 모두 불러와야 합니다(「4개 분류 모두 불러오기」).")
+    b = LV["basic"]
+    mu = {k: LV[k].L.sum(0) for k in LEVEL_ORDER}
+    cls = [r for r in AUX["cls"]["rows"] if r["basic"] in b.idx]
+    grp_out = {}
+    for key in ("small", "mid", "large"):
+        tot = {}
+        for r in cls:
+            tot[r[key]] = tot.get(r[key], 0.0) + b.x[b.idx[r["basic"]]]
+        grp_out[key] = tot
+    rows = []
+    for r in cls:
+        i = b.idx[r["basic"]]
+        if b.x[i] <= 0:
+            continue
+        base = mu["basic"][i]
+        q = {"code": r["basic"], "name": r["basic_name"], "output": fnum(b.x[i]), "basic": fnum(base)}
+        for key in ("small", "mid", "large"):
+            lv = LV[key]
+            p = mu[key][lv.idx[r[key]]]
+            q[key] = fnum(p)
+            q[key + "_code"] = r[key]
+            q[key + "_name"] = r[key + "_name"]
+            q[key + "_diff"] = fnum((p - base) / base * 100)
+            q[key + "_share"] = fnum(safe_div(b.x[i], grp_out[key][r[key]]) * 100)
+        rows.append(q)
+    out = np.array([q["output"] for q in rows])
+    summary = []
+    for key in ("small", "mid", "large"):
+        d = np.array([q[key + "_diff"] for q in rows])
+        hi, lo = int(np.argmax(d)), int(np.argmin(d))
+        summary.append({"level": key, "label": LEVEL_LABEL[key], "mean_abs": fnum(np.abs(d).mean()),
+                        "wmean_abs": fnum((np.abs(d) * out).sum() / out.sum()),
+                        "over10": int((np.abs(d) > 10).sum()), "over10_pct": fnum((np.abs(d) > 10).mean() * 100),
+                        "max": fnum(d[hi]), "max_name": rows[hi]["name"], "min": fnum(d[lo]), "min_name": rows[lo]["name"]})
+    sh = np.array([q["large_share"] for q in rows])
+    ad = np.abs(np.array([q["large_diff"] for q in rows]))
+    test = {"threshold": 20.0, "n_hi": int((sh >= 20).sum()), "n_lo": int((sh < 20).sum()),
+            "mean_hi": fnum(ad[sh >= 20].mean()), "mean_lo": fnum(ad[sh < 20].mean()),
+            "spearman": fnum(_spearman(sh, ad), 4)}
+    rows.sort(key=lambda q: -abs(q["large_diff"]))
+    return emit({"n": len(rows), "excluded": len(cls) - len(rows), "summary": summary, "share_test": test, "rows": rows})
 
 
 def consistency():

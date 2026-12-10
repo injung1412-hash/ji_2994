@@ -332,6 +332,9 @@
         <div class="scroll"><table id="fd-table"></table></div>
         <h3>항목별 부문 유발액</h3>
         <div class="controls"><label>최종수요 항목<select id="fd-item"></select></label></div>
+        <h3>산업군별 합계 <small>대분류 코드 기준 4개 산업군 · 선택 항목의 금액·생산유발·취업유발 비중</small></h3>
+        <div class="table-tools"><button type="button" class="ghost" data-csv="fd-groups">CSV 다운로드</button></div>
+        <div class="scroll"><table id="fd-groups"></table></div>
         <div id="fd-bars" class="bars"></div>
         <div class="table-tools"><button type="button" class="ghost" data-csv="fd-sector">CSV 다운로드</button></div>
         <div class="scroll tall"><table id="fd-sector"></table></div>
@@ -423,6 +426,20 @@
           <div class="table-tools"><button type="button" class="ghost" data-csv="pr-table">CSV 다운로드</button></div>
           <div class="scroll tall"><table id="pr-table"></table></div>
         </div>
+        <div class="batch">
+          <h3>전체 수입품 일괄 계산 <small>수입이 있는 모든 부문을 하나씩 위 상승률만큼 올려 비교</small></h3>
+          <p class="muted small">소비자물가 영향 = 직접 경로(가계가 수입품을 그대로 사는 부분) + 생산비용 경로(국산품 생산비 상승이 가격에 전가되는 부분). 기본부문(380)에서 실행하면 품목 단위로 비교할 수 있습니다.</p>
+          <div class="row">
+            <button type="button" id="prb-run">전체 수입품 일괄 계산</button>
+            <label class="inline-check"><input type="checkbox" id="prb-goods" checked> 상품(농림수산·광산·공산품)만 보기</label>
+          </div>
+          <p id="prb-status" role="status" class="status"></p>
+          <div id="prb-result" hidden>
+            <div id="prb-cards" class="cards"></div>
+            <div class="table-tools"><button type="button" class="ghost" data-csv="prb-table">CSV 다운로드</button></div>
+            <div class="scroll tall"><table id="prb-table"></table></div>
+          </div>
+        </div>
       </div>
     </section>
 
@@ -449,6 +466,18 @@
         <div id="cp-path" class="path"></div>
         <div class="scroll"><table id="cp-table"></table></div>
         <p id="cp-note" class="unit-note"></p>
+        <div class="batch">
+          <h3>기본부문 전체 일괄 비교 <small>산출이 있는 모든 기본부문 × 소·중·대분류</small></h3>
+          <p class="muted small">차이 = (상위 분류의 생산유발계수 − 기본부문 계수) ÷ 기본부문 계수. 양수면 상위 분류 표가 그 산업의 효과를 과대 추정합니다. 4개 분류를 모두 불러와야 합니다.</p>
+          <div class="row"><button type="button" id="cpb-run">전체 기본부문 일괄 비교</button></div>
+          <p id="cpb-status" role="status" class="status"></p>
+          <div id="cpb-result" hidden>
+            <div class="scroll"><table id="cpb-sum"></table></div>
+            <p id="cpb-note" class="unit-note"></p>
+            <div class="table-tools"><button type="button" class="ghost" data-csv="cpb-table">CSV 다운로드</button></div>
+            <div class="scroll tall"><table id="cpb-table"></table></div>
+          </div>
+        </div>
       </div>
     </section>
 

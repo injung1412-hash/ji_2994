@@ -618,7 +618,17 @@ async function renderFd() {
   const scols = [{ key: 'code', label: '코드' }, { key: 'name', label: '부문' }, { key: 'fd', label: item + ' 국산(백만원)', num: true },
     { key: 'prod', label: '생산유발액', num: true }, { key: 'va', label: '부가가치유발액', num: true }, { key: 'imp', label: '수입유발액', num: true }];
   if (d.employment) scols.push({ key: 'emp', label: '취업유발(명)' + (d.employment_exact ? '' : '*'), num: true });
+  scols.push({ key: 'direct_ratio', label: item + ' ÷ 총산출(%)', num: true, d: 1, title: '수출이면 수출률(직접 수출 ÷ 총산출)' },
+    { key: 'dep_ratio', label: '유발의존도(%)', num: true, d: 1, title: '이 항목이 유발한 생산(직접+간접) ÷ 총산출' });
   makeTable($('fd-sector'), scols, d.sector, { sort: { key: 'prod', dir: 'desc' } });
+  const star = d.employment_exact ? '' : '*';
+  const gcols = [{ key: 'name', label: '산업군' }, { key: 'fd', label: item + ' 국산(백만원)', num: true },
+    { key: 'fd_share', label: '금액 비중(%)', num: true, d: 1 }, { key: 'prod', label: '생산유발액(백만원)', num: true },
+    { key: 'prod_share', label: '생산유발 비중(%)', num: true, d: 1 }];
+  if (d.employment) gcols.push({ key: 'emp', label: '취업유발(명)' + star, num: true },
+    { key: 'emp_share', label: '취업유발 비중(%)' + star, num: true, d: 1 },
+    { key: 'emp_per_tril', label: '1조원당 취업유발(명)' + star, num: true, title: '선택 항목 전체 1조원이 유발한 취업자(합계 행)' });
+  makeTable($('fd-groups'), gcols, d.groups, { nosort: true, rowClass: (r) => (r.name === '합계' ? 'total' : null) });
 }
 $('fd-item').addEventListener('change', renderFd);
 
@@ -723,6 +733,42 @@ $('pr-run').addEventListener('click', async () => {
   } catch (e) { setStatus('pr-status', '계산 실패: ' + e.message); }
 });
 
+// 전체 수입품 일괄 계산
+function drawPrb() {
+  const d = state.prb; if (!d) return;
+  const s = d.summary; const goods = $('prb-goods').checked;
+  const rows = (goods ? d.rows.filter((r) => r.goods) : d.rows).map((r) => ({ ...r,
+    rk: goods ? r.cons_rank : r.cons_rank_all, irk: goods ? r.imp_rank : r.imp_rank_all, imp_tril: r.imports / 1e6 }));
+  const top = rows[0];
+  $('prb-cards').replaceChildren(...[
+    ['분석한 수입품', goods ? s.n_goods : s.n_all, '개', 0],
+    ['수입액과 물가 영향의 순위상관', goods ? s.spearman_goods : s.spearman_all, 'Spearman', 2],
+    ['소비자물가 영향 1위: ' + (top ? top.name : '-'), top ? top.consumer : null, '% 상승', 3],
+  ].map(([k, v, u, dd], i) => el('div', { class: i === 2 ? 'card key' : 'card' }, el('span', { class: 'k', text: k }),
+    el('span', { class: 'v', text: fmt(v, dd) }), el('span', { class: 'u', text: u }))));
+  makeTable($('prb-table'), [
+    { key: 'rk', label: '순위', num: true }, { key: 'name', label: '수입품' },
+    { key: 'consumer', label: '소비자물가 영향(%)', num: true, d: 3 }, { key: 'direct', label: '직접 경로', num: true, d: 3 },
+    { key: 'indirect', label: '생산비용 경로', num: true, d: 3 },
+    { key: 'imp_tril', label: '수입액(조원)', num: true, d: 1 }, { key: 'irk', label: '수입액 순위', num: true },
+    { key: 'rel_bench', label: s.bench.name + ' 대비 민감도(배)', num: true, d: 2, title: '수입 1조원당 소비자물가 영향을 수입액 1위 품목과 비교' },
+    { key: 'producer', label: '생산자물가 영향(%)', num: true, d: 3 }, { key: 'per_tril', label: '수입 1조원당 영향(%)', num: true, d: 4 },
+    { key: 'code', label: '코드' },
+  ], rows, { sort: { key: 'consumer', dir: 'desc' } });
+}
+$('prb-run').addEventListener('click', async () => {
+  if (!needLevel('prb-status')) return;
+  const rate = Number($('pr-rate').value);
+  if (!Number.isFinite(rate) || rate === 0) { setStatus('prb-status', '위의 상승률을 0이 아닌 숫자로 입력하세요.'); return; }
+  setStatus('prb-status', '계산 중…');
+  try {
+    state.prb = await call('price_batch', [state.active, rate]);
+    $('prb-result').hidden = false; drawPrb();
+    setStatus('prb-status', LEVEL_LABEL[state.active] + ' 기준, 수입품 가격 ' + fmt(rate, 1) + '% 상승을 품목별로 계산했습니다. 열 제목을 누르면 정렬됩니다.');
+  } catch (e) { setStatus('prb-status', '계산 실패: ' + e.message); }
+});
+$('prb-goods').addEventListener('change', drawPrb);
+
 /* ================= ⑨ 분류수준 비교 ================= */
 async function clsList() {
   if (!state.clsRows && state.aux) state.clsRows = (await call('explore', ['cls', null, null, null])).rows;
@@ -767,6 +813,31 @@ $('cp-run').addEventListener('click', async () => {
     $('cp-note').textContent = msgs.join(' ');
     setStatus('cp-status', '비교 완료');
   } catch (e) { setStatus('cp-status', '계산 실패: ' + e.message); }
+});
+
+// 기본부문 전체 일괄 비교
+$('cpb-run').addEventListener('click', async () => {
+  setStatus('cpb-status', '계산 중…');
+  try {
+    const d = await call('compare_all', []);
+    $('cpb-result').hidden = false;
+    makeTable($('cpb-sum'), [{ key: 'label', label: '상위 분류' }, { key: 'mean_abs', label: '평균 절대 차이(%)', num: true, d: 1 },
+      { key: 'over10', label: '10% 넘게 다른 부문(개)', num: true }, { key: 'over10_pct', label: '비율(%)', num: true, d: 0 },
+      { key: 'maxs', label: '최대 과대' }, { key: 'mins', label: '최대 과소' }, { key: 'wmean_abs', label: '산출 가중 평균(%)', num: true, d: 1 }],
+    d.summary.map((s) => ({ ...s, maxs: '+' + fmt(s.max, 1) + '% (' + s.max_name + ')', mins: fmt(s.min, 1) + '% (' + s.min_name + ')' })), { nosort: true });
+    const t = d.share_test;
+    $('cpb-note').textContent = '산출이 있는 기본부문 ' + d.n + '개(산출이 0인 ' + d.excluded + '개 제외)를 비교했습니다. 대분류 안에서 산출 비중이 '
+      + fmt(t.threshold, 0) + '% 이상인 ' + t.n_hi + '개 부문의 평균 절대 차이는 ' + fmt(t.mean_hi, 1) + '%, ' + fmt(t.threshold, 0) + '% 미만인 '
+      + t.n_lo + '개는 ' + fmt(t.mean_lo, 1) + '%이며, 비중과 절대 차이의 순위상관(Spearman)은 ' + fmt(t.spearman, 2) + '입니다.';
+    makeTable($('cpb-table'), [{ key: 'code', label: '코드' }, { key: 'name', label: '기본부문' },
+      { key: 'basic', label: '기본부문 계수', num: true, d: 3 },
+      { key: 'small', label: '소분류 계수', num: true, d: 3 }, { key: 'small_diff', label: '소분류 차이(%)', num: true, d: 1 },
+      { key: 'mid', label: '중분류 계수', num: true, d: 3 }, { key: 'mid_diff', label: '중분류 차이(%)', num: true, d: 1 },
+      { key: 'large_name', label: '소속 대분류' }, { key: 'large', label: '대분류 계수', num: true, d: 3 },
+      { key: 'large_diff', label: '대분류 차이(%)', num: true, d: 1 }, { key: 'large_share', label: '대분류 내 산출 비중(%)', num: true, d: 1 }],
+    d.rows, { sort: { key: 'large_diff', dir: 'desc' } });
+    setStatus('cpb-status', '일괄 비교 완료 — 열 제목을 누르면 정렬됩니다.');
+  } catch (e) { setStatus('cpb-status', '계산 실패: ' + e.message); }
 });
 
 /* ================= ⑩ 검증 ================= */
