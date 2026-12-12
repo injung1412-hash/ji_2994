@@ -1,0 +1,180 @@
+<title>경쟁정책 실전 퀴즈</title>
+<meta name="claude:search" content="산업조직론 4장 경쟁정책(공정위 심결사례) 실전형 객관식 30문항 퀴즈. 한 문제씩 OMR 답안지처럼 표시하며 풀고, 마지막에 한 번에 채점해 틀린 문제마다 왜 틀렸는지와 해설을 보여 준다. 시장획정, 시지남용, 기업결합, 담합, 재판매가격유지, 플랫폼, 구독경제를 다룬다.">
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday (study)
+   IDEA an OMR answer sheet: bubbles you fill one by one, graded at the end
+   PICTURE the OMR strip of 30 bubbles across the top, and the marked sheet on the result screen
+   COLOUR white ground, near-black ink, OMR pink-red as the working colour, green/red only for grading
+   TYPE IBM Plex Sans KR for everything, weight contrast
+   LAYOUT title + strip on top, one question card below, nav under it; phone stacks the same, strip wraps to 2 rows */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#141113);--ink:light-dark(#1d1a1c,#f2eef0);--muted:light-dark(#6b5f65,#b3a7ad);--omr:light-dark(#d6336c,#ff6f9c);--omr-soft:light-dark(#fdecf2,#3a1c28);--line:light-dark(#ecd5de,#3e2d34);--card:light-dark(#ffffff,#1c171a);--ok:light-dark(#1f7a4d,#62d69d);--ok-soft:light-dark(#e6f5ec,#15301f);--bad:light-dark(#c92a2a,#ff8080);--bad-soft:light-dark(#fdeaea,#3a1818)}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.6 "IBM Plex Sans KR",system-ui,sans-serif;margin:0;overflow-x:clip}
+.wrap{max-width:860px;margin:0 auto;padding-block:clamp(20px,4vw,44px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+h1{font-size:clamp(28px,4.4vw,40px);line-height:1.1;letter-spacing:-.02em;margin:0 0 6px;font-weight:700}
+.sub{color:var(--muted);margin:0 0 18px;font-size:15px}
+.strip{display:grid;grid-template-columns:repeat(30,minmax(0,1fr));gap:3px;border:1.5px solid var(--omr);border-radius:8px;padding:8px 8px 6px;background:var(--omr-soft)}
+.cell{appearance:none;border:0;background:none;padding:0;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:3px;color:var(--omr);font:600 10px/1 "IBM Plex Sans KR",sans-serif}
+.cell i{display:block;width:100%;max-width:16px;height:22px;border:1.5px solid var(--omr);border-radius:8px;background:var(--card)}
+.cell.done i{background:var(--omr)}
+.cell.now i{outline:2px solid var(--ink);outline-offset:1px}
+.cell.sep{margin-left:6px}
+.tabs{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 16px}
+.tabs[hidden]{display:none}
+.tab{appearance:none;min-height:44px;padding:6px 16px;border-radius:10px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);font:600 15px "IBM Plex Sans KR",sans-serif;cursor:pointer;text-align:left}
+.tab small{display:block;font-weight:400;font-size:13px;color:var(--muted)}
+.tab[aria-selected=true]{border-color:var(--omr);background:var(--omr-soft)}
+.bogi{margin-top:12px;padding:12px 14px;border:1.5px solid var(--line);border-radius:10px;font-weight:400;font-size:16px;line-height:1.7}
+.qq .bogi{font-size:15px}
+.legend{display:flex;flex-wrap:wrap;gap:14px;font-size:13px;color:var(--muted);margin:8px 0 22px}
+.legend b{color:var(--ink);font-weight:600}
+.card{border:1.5px solid var(--line);border-radius:14px;padding:clamp(18px,3vw,28px);background:var(--card)}
+.meta{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:12px;font-size:14px;color:var(--muted)}
+.chip{font-weight:600;color:var(--omr);border:1.5px solid var(--omr);border-radius:99px;padding:2px 10px;font-size:13px;white-space:nowrap}
+.q{font-size:clamp(18px,2.4vw,21px);line-height:1.5;font-weight:600;margin:0 0 18px}
+.opts{display:grid;gap:10px}
+.opt{appearance:none;display:flex;gap:14px;align-items:flex-start;text-align:left;width:100%;min-height:52px;padding:12px 14px;border:1.5px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink);font:16px/1.5 "IBM Plex Sans KR",sans-serif;cursor:pointer}
+.opt:hover{border-color:var(--omr)}
+.opt:focus-visible{outline:2px solid var(--omr);outline-offset:2px}
+.bub{flex:none;width:26px;height:30px;border:1.5px solid var(--omr);border-radius:13px;display:grid;place-items:center;color:var(--omr);font-weight:700;font-size:14px}
+.opt.sel{border-color:var(--omr);background:var(--omr-soft)}
+.opt.sel .bub{background:var(--omr);color:#fff}
+.nav{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:18px;flex-wrap:wrap}
+.btn{appearance:none;min-height:46px;padding:0 20px;border-radius:10px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);font:600 16px "IBM Plex Sans KR",sans-serif;cursor:pointer}
+.btn.pri{background:var(--omr);border-color:var(--omr);color:#fff}
+.btn:disabled{opacity:.4;cursor:default}
+.btn:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+.warn{color:var(--bad);font-size:14px;margin:10px 0 0;text-align:right}
+.hint{color:var(--muted);font-size:13px;margin-top:14px}
+.score{display:grid;grid-template-columns:auto minmax(0,1fr);gap:clamp(18px,4vw,40px);align-items:center;margin-bottom:24px}
+.big{font-size:clamp(56px,10vw,84px);font-weight:700;line-height:1;letter-spacing:-.03em;white-space:nowrap}
+.big small{font-size:.38em;color:var(--muted);font-weight:500}
+.parts{display:grid;gap:10px}
+.prow{display:grid;grid-template-columns:7.5em minmax(0,1fr) 3.4em;gap:10px;align-items:center;font-size:14px}
+.bar{height:12px;border-radius:6px;background:var(--omr-soft);overflow:hidden}
+.bar span{display:block;height:100%;background:var(--omr)}
+.prow em{font-style:normal;text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+.sheet{display:grid;grid-template-columns:repeat(auto-fill,minmax(112px,1fr));gap:6px;margin:8px 0 26px}
+.sc span{white-space:nowrap}
+.sc{border:1.5px solid var(--line);border-radius:8px;padding:6px 8px;font-size:13px;display:flex;justify-content:space-between;gap:6px;cursor:pointer;background:var(--card);color:var(--ink);font-family:inherit;text-align:left}
+.sc.o{border-color:var(--ok);background:var(--ok-soft)}
+.sc.x{border-color:var(--bad);background:var(--bad-soft)}
+.sc b{font-weight:700}
+h2{font-size:22px;letter-spacing:-.01em;margin:26px 0 12px}
+.ex{border:1.5px solid var(--line);border-radius:12px;padding:16px 18px;margin-bottom:12px;background:var(--card)}
+.ex .qq{font-weight:600;margin:4px 0 10px}
+.ln{display:grid;grid-template-columns:5.2em minmax(0,1fr);gap:8px;padding:8px 10px;border-radius:8px;margin-top:6px;font-size:15px}
+.ln.mine{background:var(--bad-soft)}
+.ln.mine span:first-child{color:var(--bad);font-weight:700}
+.ln.right{background:var(--ok-soft)}
+.ln.right span:first-child{color:var(--ok);font-weight:700}
+.ln.exp{background:var(--omr-soft)}
+.ln.exp span:first-child{color:var(--omr);font-weight:700}
+.ln small{display:block;color:var(--muted);font-size:14px;margin-top:2px}
+details{margin-top:8px}
+summary{cursor:pointer;font-weight:600;padding:8px 0}
+.acts{display:flex;gap:10px;flex-wrap:wrap;margin:10px 0 6px}
+@media(max-width:640px){.strip{grid-template-columns:repeat(15,minmax(0,1fr));row-gap:8px}.cell.sep{margin-left:0}.score{grid-template-columns:1fr}.prow{grid-template-columns:6.5em minmax(0,1fr) 3.2em}.ln{grid-template-columns:1fr;gap:2px}}
+@media(prefers-reduced-motion:no-preference){.opt,.cell i{transition:background .12s,border-color .12s}}
+</style>
+
+<div class="wrap">
+  <h1>경쟁정책 실전 퀴즈</h1>
+  <p class="sub">4장 · 30문항 · 계산 없음 · 한 문제씩 풀고 마지막에 한 번에 채점해요</p>
+  <div class="tabs" id="tabs" role="tablist" hidden></div>
+  <div class="strip" id="strip" aria-label="답안지 진행 상황"></div>
+  <div class="legend"><span><b>1–6</b> 기초·규제</span><span><b>7–11</b> 지배력 남용</span><span><b>12–17</b> 기업결합</span><span><b>18–24</b> 불공정·담합·단체</span><span><b>25–30</b> RPM·플랫폼·구독</span></div>
+  <main id="app"></main>
+</div>
+
+<script>
+{
+const P={'1':'기초·규제','2':'지배력 남용','3':'기업결합','4':'불공정·담합','5':'RPM·플랫폼'};
+const SETS=[[["1", "n개사 쿠르노 모형에서 시장지배력 지표에 관한 설명으로 옳은 것은?", ["기업 수가 같으면 점유율 분포와 관계없이 산업 평균 마진은 같다", "수요가 탄력적일수록 같은 HHI에서 산업 평균 마진은 커진다", "개별 기업의 러너지수는 그 기업의 시장점유율에 비례한다", "HHI가 높아져도 산업 평균 마진은 수요 탄력성에만 의존한다"], 2, ["기업 수가 같아도 점유율이 고르지 않으면 HHI가 커지고, 평균 마진 L̄ = HHI/|ε|도 커져요.", "|ε|가 분모에 있어요. 수요가 탄력적일수록 마진은 작아집니다.", "", "L̄ = HHI/|ε|라서 HHI가 높을수록 평균 마진이 커져요. 탄력성만의 문제가 아닙니다."], "1계조건 P + P′(Q)qᵢ = c에서 Lᵢ = sᵢ/|ε|. 점유율로 가중평균하면 L̄ = Σsᵢ²/|ε| = HHI/|ε| → 경쟁당국이 HHI를 1차 지표로 쓰는 근거예요(4쪽)."], ["1", "PPT가 시장지배력의 \"정태적 손실 외의\" 손실로 제시한 것이 아닌 것은?", ["소비자잉여의 생산자 이전", "X-비효율(Leibenstein)", "혁신 유인의 약화", "독점 지위를 얻기 위한 지대추구 비용(Posner)"], 0, ["", "X-비효율은 경쟁 압력이 없어 생기는 동태적 손실로 제시됐어요.", "혁신 저하는 동태적 손실이에요.", "지대추구 비용(Posner 1975)도 동태적 손실로 제시됐어요."], "소비자→생산자 이전(P=10−Q, MC=2 예에서 16)은 \"분배 문제\"이고 효율 손실은 사중손실(8)이에요. 그 밖의 동태적 손실이 X-비효율·혁신 저하·지대추구 비용입니다(3~4쪽)."], ["1", "임계매출감소(critical loss) 분석에 관한 설명으로 옳지 않은 것은?", ["실제 판매 감소율이 임계매출감소율보다 작으면 가상의 독점자에게 가격인상이 이롭다", "마진율이 높을수록 임계매출감소율은 작아진다", "고마진 산업일수록 관련시장이 넓게 획정되기 쉽다", "실제 매출감소율이 임계매출감소율보다 크면 후보시장을 더 좁혀야 한다"], 3, ["ℓ ≤ ℓ*이면 인상이 이로우니 맞는 설명이에요.", "ℓ* = X/(X+M)이라 M이 크면 ℓ*가 작아져요. 맞는 설명입니다.", "판매량을 조금만 잃어도 손해가 커서 시장을 넓혀야 하는 경우가 많아요. 맞는 설명입니다.", ""], "실제 감소율 > ℓ*이면 가상의 독점자가 가격을 올려도 손해 → 후보시장이 너무 좁다는 뜻이므로 시장을 \"넓혀야\" 해요(8쪽)."], ["1", "개인택시 면허에 높은 권리금이 붙는 현상에 대한 산업조직론적 해석으로 가장 적절한 것은?", ["면허 보유자의 서비스 품질이 높아 생기는 프리미엄이다", "총량제가 만든 지대가 면허 가격에 자본화된 것이다", "경합시장의 잠재적 진입 위협이 가격에 반영된 것이다", "매몰비용이 없어 진입·퇴출이 자유롭기 때문에 생긴다"], 1, ["품질 차이가 아니라 법적 진입장벽이 만든 초과이윤의 가치예요.", "", "경합시장이라면 진입 위협 때문에 초과이윤이 사라져 권리금이 생기지 않아요.", "진입·퇴출이 자유로우면 지대가 없어 권리금도 생기지 않아요."], "면허 가격 ≈ R/r(매년 초과이윤 R의 현재가치). 그래서 규제를 풀면 면허 보유자가 자산 손실을 입어 강하게 저항해요(10쪽)."], ["1", "법적 진입장벽이 쉽게 철폐되지 않는 이유에 대한 설명으로 옳지 않은 것은?", ["규제를 풀면 기존 면허 보유자가 자산 손실을 입으므로 강하게 저항한다", "소수 기존 사업자는 규제 이익이 크고 조직하기 쉽다", "다수 소비자는 1인당 손실이 커서 규제 철폐를 강하게 요구한다", "규제는 흔히 피규제 산업의 요구로 만들어지고 그 이익을 위해 운영된다"], 2, ["지대가 자본화돼 있어 맞는 설명이에요.", "Olson의 집단행동 논리로 맞는 설명이에요.", "", "Stigler(1971)의 규제포획 이론이에요. 맞는 설명입니다."], "소비자는 1인당 손실이 \"작아서\" 반대할 유인이 약해요. 소수 생산자는 이익이 집중되고 조직이 쉬움 → 규제가 유지됩니다(9~10쪽)."], ["1", "주정(소주 원료) 직거래 허용량을 총판매량의 10%까지 늘린 조치의 경제학적 의미로 가장 적절한 것은?", ["구매자인 소주사에 공급자 선택권(외부옵션)을 주어 상류 제조사 간 경쟁을 복원한다", "하류 소주 시장의 진입을 늘려 소주사 간 담합을 막는다", "단일판매회사의 규모의 경제를 키워 유통 원가를 낮춘다", "위험물 관리를 강화해 주정 유통의 안전성을 높인다"], 0, ["", "조치 대상은 소주 시장이 아니라 주정 유통 단계예요.", "단일판매회사 경유는 오히려 병목으로 지적됐어요.", "안전 규제 강화가 아니라 유통 병목 완화가 목적이에요."], "9개 주정사 → 대한주정판매 단일 경유 구조가 유통 병목이 되어 상류 가격경쟁을 막았어요. 직거래 확대 = 외부옵션 부여 → 상류 경쟁 복원(11쪽)."], ["2", "시카고학파의 배타조건부 거래 수치 예(구매자 지불의사 100, 기존 독점기업 비용 50, 더 효율적인 진입자 비용 30)에 대한 설명으로 옳은 것은?", ["배타계약을 맺으면 구매자 잉여는 50이 된다", "구매자는 최소 50을 보상받아야 서명하는데, 독점기업이 낼 수 있는 보상은 최대 50이다", "독점기업은 배타계약으로 진입자 비용 30만큼의 이윤을 추가로 얻는다", "우하향 수요에서는 구매자의 손실이 독점이윤보다 작아 배타계약이 쉽게 체결된다"], 1, ["배타계약이면 가격이 100(독점가격)이라 구매자 잉여는 0이에요.", "", "배타계약 시 독점기업 이윤은 100 − 50 = 50이에요.", "우하향 수요에선 구매자 손실 = 독점이윤 + 사중손실 > 독점이윤이라 오히려 체결이 더 어려워요."], "계약 없으면 가격 ≈ 50(구매자 잉여 50), 계약하면 가격 100(잉여 0). 손실 50을 보상해야 하는데 독점기업이 얻는 이윤도 50뿐 → 배제 목적의 배타계약은 체결되지 않는다는 게 시카고 결론이에요(15쪽)."], ["2", "구매자 간 조정실패를 이용한 배제(Rasmusen-Ramseyer-Wiley, Segal-Whinston)가 성립하는 조건과 거리가 먼 것은?", ["구매자가 여럿이다", "진입자가 비용을 회수하려면 최소한의 구매자 수가 필요하다", "한 구매자의 서명이 다른 구매자에게 부정적 외부효과를 준다", "구매자가 하나뿐이고 혼자서 진입 여부를 결정한다"], 3, ["구매자가 여럿이어야 \"분할 정복\"이 가능해요.", "진입자의 규모의 경제가 핵심 조건이에요.", "\"다른 구매자가 이미 서명했으면 어차피 진입은 없다\"는 외부효과가 조정실패를 만들어요.", ""], "구매자가 하나뿐이라는 건 시카고 논리의 가정이에요. 구매자가 여럿이고 진입자에게 최소 구매자 수가 필요하면, 일부에게만 작은 보상(ε)을 줘도 진입을 막을 수 있어요(16쪽)."], ["2", "한국음악저작권협회(음저협) 사건에 대한 설명으로 옳은 것은?", ["기존 독점자가 구매자(방송사)의 지불 총액을 선점해 진입자의 수입 기반을 빼앗은 경쟁사 비용 올리기(RRC)형 배제이다", "음저협이 방송사에 사용료를 낮춰 준 약탈가격이 문제였다", "음저협과 함저협이 방송 사용료를 담합한 사건이다", "저작권 관리는 규모의 경제가 작아 진입 초기의 진입자에게 불리하지 않다"], 0, ["", "오히려 과거 독점 시절 비율(100%, 97%) 등으로 과다청구했어요.", "두 단체의 합의가 아니라 음저협의 단독 배제 행위예요.", "관리 저작물이 많을수록 유리한 규모의 경제·네트워크 효과가 커서 진입자가 특히 취약해요."], "실제 이용횟수 기준 비율로 나눠야 하는데 음저협이 과다청구 → 방송사의 지불 여력을 선점해 함저협 몫이 사라짐. 저작권 분야 최초 시지남용 제재(20쪽)."], ["2", "구글 안드로이드 파편화금지계약(AFA) 사건의 산업조직론적 해석으로 옳지 않은 것은?", ["필수 투입요소(플레이스토어) 접근을 경쟁 OS 거래 금지에 연계했다", "여러 기기 제조사가 각자 서명하는 구조라 구매자 간 조정실패가 나타났다", "주된 피해는 스마트폰 가격 상승이라는 정태적 손실이다", "포크 OS가 임계규모에 도달하지 못하게 막았다"], 2, ["끼워팔기 + 배타조건부의 결합으로 맞는 설명이에요.", "각 제조사는 플레이스토어라는 보상을 받고 서명하는 게 합리적 → 조정실패. 맞는 설명이에요.", "", "네트워크 효과로 쏠린 시장에서 임계규모 도달을 차단했어요. 맞는 설명입니다."], "피해는 스마트폰 시장이 아니라 스마트워치·TV 등 차세대 기기의 혁신이 막힌 것 → 동태적 효율성 손실이에요(18쪽)."], ["2", "카카오모빌리티가 경쟁 가맹택시 사업자에게 영업비밀 제공 제휴를 요구하고, 거절하면 그 소속 기사의 일반호출을 차단한 행위에 대한 설명으로 가장 적절한 것은?", ["경쟁사는 제휴하면 기사가 이탈하고, 거절하면 영업전략이 노출된다", "경쟁사는 제휴하면 영업전략이 노출되고, 거절하면 기사가 이탈해 어느 쪽도 경쟁하기 어렵다", "일반호출 시장의 점유율이 떨어져 카카오의 이윤이 줄었다", "가맹택시 시장의 점유율은 거의 변하지 않았다"], 1, ["결과가 반대로 연결됐어요. 제휴 = 정보 노출, 거절 = 호출 차단으로 기사 이탈이에요.", "", "일반호출 점유율은 96%로 유지됐고, 지배력이 가맹택시로 전이됐어요.", "가맹택시 점유율이 51%('20) → 79%('22)로 뛰었어요."], "택시기사는 가맹사업자의 필수 투입요소이고 기사 수입은 일반호출에 의존 → 경쟁 가맹기사만 호출 차단 = 투입요소 봉쇄를 통한 지배력 전이. 중개자이자 경쟁자인 이중적 지위가 유인의 원천이에요(21쪽)."], ["3", "비용절감 없는 2개사 합병에 관한 쿠르노 합병 역설(Salant-Switzer-Reynolds)의 설명으로 옳은 것은?", ["기업 수와 관계없이 합병은 합병기업의 이윤을 늘린다", "합병기업이 생산을 줄이면 비합병기업도 생산을 줄여 가격이 크게 오른다", "차별화 제품의 가격경쟁에서도 같은 역설이 더 강하게 나타난다", "복점이 독점이 되는 경우를 제외하면 합병기업의 이윤이 줄어든다"], 3, ["n &lt; 1+√2 ≈ 2.41일 때만 이로워요. 즉 복점→독점만 예외예요.", "비합병기업은 생산을 \"늘려\"(전략적 대체재) 이득을 가져가요.", "가격경쟁에선 가격이 전략적 보완재라 비합병기업도 따라 올려서 합병이 이로울 수 있어요.", ""], "합병기업은 나머지와 똑같은 \"한 기업\"일 뿐이라 n → n−1. 합병기업이 생산을 줄이면 비합병기업이 늘려 이득을 가져감 → 실제 추진되는 합병엔 효율성이 있거나 가격경쟁 시장일 가능성(27쪽)."], ["3", "UPP(가격인상압력) 분석에서 결합 후 상품 1의 실효 한계비용이 올라가는 이유로 옳은 것은?", ["상품 1을 한 단위 더 팔면 상품 2의 판매를 D₁₂ 단위 빼앗으므로 그 마진만큼 기회비용이 생기기 때문이다", "결합으로 투입요소 가격이 오르기 때문이다", "결합기업이 생산설비를 줄이기 때문이다", "시장획정 결과 관련시장이 좁아지기 때문이다"], 0, ["", "UPP는 투입요소 가격 변화와 무관해요. 전환된 판매의 기회비용이에요.", "설비 축소가 아니라 내부화된 경쟁의 기회비용이에요.", "UPP의 장점은 오히려 시장획정이 필요 없다는 거예요."], "UPP₁ = D₁₂(p₂−c₂) − E₁c₁. 결합은 상품 1에 D₁₂(p₂−c₂)만큼의 \"세금\"을 매기는 것과 같고, 효율성(E₁)은 한계비용을 낮춰 이를 상쇄해요(29쪽)."], ["3", "GUPPI 지표의 한계로 옳지 않은 것은?", ["결합 전 가격에서 평가한 국지적 지표라 큰 가격변화에는 부정확하다", "경쟁사의 가격 대응이나 신규 진입을 반영하지 않는다", "시장획정과 점유율 자료가 반드시 있어야 계산할 수 있다", "멀티호밍이 보편적이면 설문으로 잰 전환율이 낮게 나온다"], 2, ["PPT가 제시한 한계예요.", "경쟁사 대응·진입·제품 재배치를 반영하지 않는 게 한계예요.", "", "야놀자(멀티호밍 93.6%)처럼 설문 전환율이 낮게 나와요. PPT가 든 한계예요."], "GUPPI = D₁₂·m₂·(p₂/p₁)는 소비자 설문(전환율)과 회계자료(마진)만 있으면 계산돼요. 시장획정 없이 직접 경쟁 정도를 잰다는 게 \"장점\"이에요(28·31쪽)."], ["3", "MS-액티비전 블리자드 결합이 국내에서 무조건 승인된 근거로 가장 적절한 것은?", ["결합 후 블리자드 게임을 모든 플랫폼에 공급하겠다는 행태적 조치가 부과되었다", "국내 콘솔 게임 배급 점유율이 낮고 대체 개발사가 많아 봉쇄 능력이 부족했다", "수직결합은 원칙적으로 심사 대상이 아니다", "영국 등 해외 경쟁당국과 같은 결론을 내야 했다"], 1, ["조치 없는 \"무조건\" 승인이었어요.", "", "수직결합도 봉쇄효과를 심사해요(능력 → 유인 → 경쟁 저해 순서).", "오히려 영국 등과 판단이 달랐고, 그 이유는 각국 시장 상황의 차이예요."], "국내 콘솔 배급 점유율 2~4%, 블리자드 게임의 국내 인기 낮음, 경쟁사(소니 70~80%) 점유율 상당 → 봉쇄 능력 부족. 같은 글로벌 결합도 나라마다 전환율·마진이 달라 결론이 다를 수 있어요(34쪽)."], ["3", "기업결합의 행태적 시정조치에 관한 설명으로 옳지 않은 것은?", ["가격만 묶으면 기업은 품질·수량·묶음구성 같은 다른 차원으로 빠져나갈 수 있다", "그래서 대한항공-아시아나 조치는 운임뿐 아니라 좌석 공급량·서비스·마일리지까지 규율했다", "조치 기한이 끝나면 효과도 사라지는 한계가 있다", "감시해야 할 차원이 늘어날수록 집행 비용은 줄어든다"], 3, ["가격상한이 구속적일수록 품질을 깎을 유인이 커져요. 맞는 설명이에요.", "품질조정을 통한 우회를 막기 위해서였어요. 맞는 설명이에요.", "그래서 기한 안에 진입 조건(슬롯 이전 등)이 마련되는지가 관건이에요.", ""], "행태적 조치는 감시해야 할 차원의 수만큼 비용이 \"커져요\". 가격 하나만 묶으면 품질조정가격(p/s)이 사실상 오르는 우회가 생깁니다(42쪽)."], ["3", "큐텐의 인터파크커머스·위메프 인수 사례가 기업결합 심사에 던지는 시사점으로 가장 적절한 것은?", ["약한 기업들의 결합은 언제나 경쟁을 해친다", "수평결합은 점유율과 관계없이 금지해야 한다", "결합 심사는 경쟁제한성을 판단할 뿐 결합기업의 재무건전성은 심사하지 않는다", "이후의 판매대금 미정산 사태는 행태적 시정조치를 위반한 결과이다"], 2, ["공정위는 오히려 네이버·쿠팡 중심 시장에 유효경쟁자를 추가해 경쟁을 촉진할 것으로 봤어요.", "합산 점유율 8.35%로 경쟁제한 우려가 미미해 무조건 승인됐어요.", "", "시정조치가 없는 무조건 승인이었어요."], "승인 판단의 전제는 \"결합기업이 계속 존속한다\"는 것인데, 심사는 재무건전성을 보지 않아요 → 2024년 티몬·위메프 미정산 사태 후 이 전제를 어떻게 평가할지가 토론거리예요(35쪽)."], ["4", "홀드업 모형(V(I) = 4√I)에서 대리점이 투자 후 대등한 협상으로 가치의 절반만 얻는 경우에 관한 설명으로 옳은 것은?", ["효율적 투자(4)보다 적은 투자(1)를 하여 사회적 잉여가 4에서 3으로 줄어든다", "투자 수준은 같고 분배만 달라진다", "대리점은 효율적 수준보다 더 많이 투자한다", "대리점의 몫이 작을수록 과소투자는 완화된다"], 0, ["", "투자 자체가 4 → 1로 줄어요. 분배만의 문제가 아닙니다.", "절반만 얻으니 덜 투자해요(과소투자).", "몫 θ가 작을수록(공급업자 교섭력이 클수록) 과소투자가 \"심해져요\"."], "효율: max 4√I − I → I=4, 잉여 8−4=4. 홀드업: max 2√I − I → I=1, 잉여 4−1=3. 그래서 계약해지 위협·일방적 조건 변경 규율은 사전적 투자 유인을 보호해요(45쪽)."], ["4", "시몬스·남양유업 대리점 사례의 경제학적 해석으로 옳지 않은 것은?", ["사전 통지 없는 즉시 해지 조항은 대리점의 매몰투자를 볼모로 한 홀드업 위협이다", "대리점 단체 구성권은 공급업자의 교섭력을 높여 대리점의 과소투자를 심화한다", "\"판매가격 미준수 시 해지\"는 재판매가격유지의 집행 수단이 될 수 있다", "중요 조건 변경 시 사전 협의 의무는 일방적 조건 변경을 규율한다"], 1, ["PPT의 해석 그대로예요.", "", "RPM(제7절)과 연결된 해석이에요.", "남양유업 동의의결 내용으로 맞는 설명이에요."], "대리점 단체 구성권은 대리점의 대항력(countervailing power)을 높여 몫 θ를 키움 → 과소투자를 \"완화\"해요(49쪽)."], ["4", "배달앱 최혜대우(MFN) 사건에 대한 설명으로 옳은 것은?", ["쿠팡은 선발주자로서 낮은 수수료를 유지하면서 MFN을 요구했다", "MFN은 입점업체가 수수료가 높은 플랫폼에서 메뉴가격을 낮추는 것을 금지한다", "두 과점사가 동시에 MFN을 요구하면 수수료 경쟁이 오히려 활발해진다", "배민은 자체배달 수수료를 6.8%에서 9.8%로 올리면서 배민클럽 가게 지위를 미끼로 MFN을 요구했다"], 3, ["쿠팡은 후발주자인데 수수료가 높아 입점업체가 쿠팡에서 메뉴가격을 높게 매기자 MFN을 요구했어요.", "수수료가 \"낮은\" 플랫폼에서 가격을 낮추는 걸 막아요.", "동시 MFN은 수수료·거래조건을 동조화시켜 담합과 비슷한 효과를 내요.", ""], "MFN → 소비자가 저수수료 플랫폼으로 옮길 이유가 사라짐 → 플랫폼이 수수료를 올려도 판매량을 잃지 않음 → 수수료 경쟁 소멸 + 저수수료 진입 전략 무력화(46~47쪽)."], ["4", "반복게임에서 담합 유지에 필요한 최소 할인인자 δ* = (πᴰ−πᶜ)/(πᴰ−πᴺ)에 관한 설명으로 옳은 것은?", ["기업 수가 늘수록 δ*는 작아져 담합이 쉬워진다", "동질재 베르트랑에서 δ*는 1/n이다", "이탈 이윤 πᴰ를 낮추는 장치는 δ*를 낮춰 담합을 안정시킨다", "거래가 드물수록 보복이 빨라 담합이 쉬워진다"], 2, ["기업 수가 늘면 δ*가 커져요(쿠르노 n=2: 0.53 → n=6: 0.67).", "베르트랑은 δ* = 1 − 1/n이에요.", "", "거래가 \"빈번할수록\" 보복이 빨라 담합이 쉬워요."], "교복 담합의 이행담보금(인질)은 이탈 시 몰수 → πᴰ를 직접 낮춰 δ*를 떨어뜨림. 매년 반복 입찰(높은 δ)·소수 사업자·공개 낙찰 결과도 담합을 안정시켜요(51·61쪽)."], ["4", "리니언시 게임(조사 개시 후 1순위 면제, 2순위 50% 감경, 동시 신고 시 순위 반반)에 대한 설명으로 옳은 것은?", ["적발확률 ρ가 아무리 낮아도 신고가 우월전략이다", "적발확률이 충분히 높을 때만 신고가 우월전략이다", "상대가 신고하면 침묵하는 것이 유리하다", "두 기업이 모두 침묵하는 것이 유일한 내시균형이다"], 0, ["", "상대가 침묵하면 신고(0) > 침묵(−ρF)이라 ρ가 작아도 신고가 나아요.", "상대가 신고하면 신고(−F/4) > 침묵(−F)이에요.", "둘 다 신고가 우월전략이라 균형은 (신고, 신고)예요."], "리니언시는 담합 구성원 사이에 죄수의 딜레마를 인위적으로 다시 만들어요. 이를 아는 담합 기업들이 서로를 믿지 못해 담합 자체가 불안정해집니다(54쪽)."], ["4", "인쇄용지 6개 제지사 담합 사례에 대한 설명으로 옳지 않은 것은?", ["코로나·전쟁에 따른 원가 상승이 공동 인상의 명분(focal point)을 제공했다", "담합이 끝나면 가격이 곧바로 경쟁 수준으로 내려가므로 별도의 가격 조치는 필요 없었다", "먼저 통보하는 회사에 거래처 반발이 몰리므로 인상 통보 순서까지 합의했다", "대규모 설비투자로 진입장벽이 높은 산업이었다"], 1, ["PPT의 해석 그대로예요.", "", "동전·주사위로 순서를 정했어요. 맞는 설명이에요.", "진입장벽이 높아 담합 조건이 갖춰져 있었어요."], "담합이 끝나도 가격이 바로 내려가지 않는 가격 이력현상 → 그래서 \"독자적 가격 재결정 명령\"(밀가루 담합 이후 두 번째)이 내려졌어요. 담합 기간 가격 평균 71% 상승(60쪽)."], ["4", "사업자단체가 담합을 돕는 경로로 PPT가 제시한 것이 아닌 것은?", ["정기 회합·단체 대화방으로 의사연락 비용을 낮춘다", "회원사의 가격·물량 정보를 모아 이탈을 신속히 탐지한다", "협회가 고시하는 시세가 가격의 기준점이 된다", "회원사 간 공동 R&D로 지식 스필오버를 내부화한다"], 3, ["\"합의의 장\" 경로예요.", "\"감시\" 경로예요.", "\"공통 지표\" 경로예요(토종닭협회의 도계 시세).", ""], "사업자단체의 담합 조직화 = 합의·감시·처벌(제명·공급배분)·공통지표. 공동 R&D의 스필오버 내부화는 연성카르텔의 \"효율성\" 근거예요(57·63쪽)."], ["5", "이중마진(Spengler)에 대한 설명으로 옳지 않은 것은?", ["각 단계가 자기 가격인상이 상대방 판매량을 줄이는 수직적 외부효과를 무시해서 생긴다", "제조사와 소매상이 분리되어 있으면 소매가격이 수직통합 때보다 높다", "분리되어 있을 때 제조사와 소매상의 이윤 합계는 수직통합 때보다 크다", "제조사가 최고가격 RPM을 정하면 소비자와 기업이 모두 이로울 수 있다"], 2, ["이중마진의 원인 그대로예요.", "pˢ = (3a+c)/4 > pᴵ = (a+c)/2예요. 맞는 설명입니다.", "", "상한을 (a+c)/2로 정하면 가격↓·판매량↑·총이윤↑예요."], "분리 시 이윤 합계 3(a−c)²/16 < 통합 시 (a−c)²/4 → 소비자도 기업도 손해. 그래서 최고가격 RPM은 친경쟁적 근거가 돼요(68쪽)."], ["5", "불스원·푸르밀·네이처스팜의 온라인 할인 통제 사례에 대한 공통 해석으로 가장 적절한 것은?", ["온라인 저가 채널로 마진이 압박받은 오프라인 유통업자의 요구에 따른 RPM으로, 유통업자 카르텔 가설에 부합한다", "판매 전 서비스가 중요한 상품이라 텔서의 무임승차 항변이 강하게 성립한다", "최고가격 RPM으로 이중마진을 줄인 친경쟁적 사례이다", "추적 기술이 발달해 RPM 감시 비용이 높아졌다"], 0, ["", "연료첨가제·컵커피는 판매 전 서비스가 거의 없어 무임승차 항변이 약해요.", "최저가격을 정한 사례예요.", "비표·RFID 추적과 온라인 모니터링으로 감시 비용이 \"낮아져\" RPM 집행이 쉬워졌어요."], "감시가 쉬워지면 담합이 안정되는 것과 같은 논리로 RPM 집행이 쉬워졌어요. 불스원은 대리점협의회가 먼저 요청하는 공문을 보내게 하는 외관까지 연출했어요(70쪽)."], ["5", "양면시장의 독점 플랫폼 가격 pᵢ = cᵢ − αⱼnⱼ + ϕᵢ/ϕᵢ′ 에 대한 설명으로 옳지 않은 것은?", ["상대 면에 큰 외부편익을 주는 면일수록 가격이 낮아진다", "원가 이하이거나 무료인 가격이 나올 수 있다", "한쪽 면만 보고 약탈가격이라고 판단하면 오류가 생길 수 있다", "마지막 항 ϕᵢ/ϕᵢ′은 상대 면 이용자에게 주는 외부편익을 나타낸다"], 3, ["−αⱼnⱼ 항 때문에 맞는 설명이에요.", "검색엔진·SNS 이용자 무료가 그 예예요.", "시장획정·지배력 평가는 양면을 함께 봐야 해요.", ""], "cᵢ = 비용, −αⱼnⱼ = 상대 면에 주는 외부편익(그만큼 가격 인하), ϕᵢ/ϕᵢ′ = 시장지배력 마크업이에요(72~73쪽)."], ["5", "네트워크 효과와 쏠림(tipping)에 대한 설명으로 옳은 것은?", ["균형은 언제나 하나이고, 품질이 가장 좋은 플랫폼이 선택된다", "일단 쏠리면 더 우월한 진입자도 이용자를 끌어오기 어려운 과잉관성이 생길 수 있다", "S자 반응곡선이 45°선과 만나는 가운데 교점은 안정 균형이다", "쏠림 직전·직후에는 배제행위로 얻는 가치가 작아진다"], 1, ["복수 균형이 있고, 어느 쪽이 되느냐는 품질보다 기대와 선점이 좌우해요.", "", "가운데 교점은 \"불안정\" 균형이고 곧 임계규모예요.", "쏠림 직전·직후에는 경쟁자를 임계규모 밑에 묶어 두는 가치가 매우 커요."], "Farrell-Saloner(1985)의 과잉관성. 경쟁이 \"시장 안의 경쟁\"이 아니라 \"시장을 차지하기 위한 경쟁\"이 되고, 작은 배제행위로도 영구 독점이 가능해요(74~75쪽)."], ["5", "경쟁법 집행 오류에 관한 설명으로 옳은 것은?", ["시카고학파는 제2종 오류(과소집행)의 비용이 크고 오래간다고 본다", "제1종 오류는 반경쟁적 행위를 허용하는 것이다", "쏠림이 일어나는 플랫폼 시장에서는 제2종 오류가 비가역적이어서 비용이 크다", "사전규제(DMA)는 사후규제보다 제1종 오류의 위험이 작다"], 2, ["시카고(Easterbrook)는 시장이 스스로 독점을 바로잡아 제2종 오류 비용이 작고 일시적이라고 봐요.", "제1종 오류는 친경쟁적 행위를 금지하는 과잉집행이에요.", "", "사전규제는 친경쟁적 행위까지 금지할 위험(제1종 오류)이 오히려 커요."], "기대비용 = Pr(1종)×과잉집행 비용 + Pr(2종)×과소집행 비용. 사전·사후규제 논쟁의 핵심은 시장 특성에 따라 두 오류를 어떻게 평가하느냐예요(81~82쪽)."], ["5", "구독서비스의 중도해지·잔여기간 환불 쟁점에 관한 설명으로 옳은 것은?", ["정액제는 가벼운 이용자가 무거운 이용자를 보조하는 구조라, 완전한 일할 환불은 체리피킹과 역선택을 낳을 수 있다", "미국·일본은 잔여기간 일할 환불을 법으로 의무화했다", "공정위는 일할 환불 방식이 소비자에게 더 유리하다고 결론 내렸다", "환불 불가 약관은 잠금(lock-in) 효과를 약화시킨다"], 0, ["", "EU가 일할 환불이고, 미국·일본은 법정 의무가 없어요(약관에 따름).", "어느 방식이 유리한지 단정할 수 없어 심의절차를 종료했어요.", "환불 불가는 잠금을 \"강화\"해요."], "몰아보고 해지를 반복하면(체리피킹) 정액제의 교차보조 구조가 무너져 결국 요금이 올라요. 그래서 연간상품 월할 계산 같은 중간 해법이 논의돼요(97쪽, 부록)."]]];
+const SETNAME=['4장 경쟁정책'];
+const SETSUB=['실전형 30문항'];
+const N='①②③④';
+const app=document.getElementById('app');
+const strip=document.getElementById('strip');
+const fresh=n=>({ans:Array(n).fill(null),i:0,set:[...Array(n).keys()],done:false,warn:false});
+let ST=SETS.map(x=>fresh(x.length)),cur=0;
+const KEY='io-quiz-ch4-v1';
+const pack=()=>({cur,st:ST.map(x=>({ans:x.ans,i:x.i,set:x.set,done:x.done}))});
+const load=v=>{if(!v||!Array.isArray(v.st))return;v.st.forEach((x,k)=>{if(x&&SETS[k]&&Array.isArray(x.ans)&&x.ans.length===SETS[k].length)ST[k]=Object.assign(fresh(SETS[k].length),x,{warn:false});});if(typeof v.cur==='number'&&SETS[v.cur])cur=v.cur;};
+try{load(JSON.parse(localStorage.getItem(KEY)||'null'));}catch(e){}
+const h=window.claude&&window.claude.hot;
+if(h&&h.data)load(h.data);
+let Q=SETS[cur],S=ST[cur];
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(pack()))}catch(e){}};
+if(h&&h.snapshot)h.snapshot(pack);
+const tabs=document.getElementById('tabs');
+function drawTabs(){tabs.innerHTML=SETS.map((x,k)=>{const st=ST[k];const n=st.ans.filter(a=>a!==null).length;const info=st.done?`채점 완료 · ${st.set.filter(j=>st.ans[j]===x[j][3]).length}/${st.set.length}`:(n?`${n}/${x.length} 풀이 중`:SETSUB[k]);return `<button class="tab" role="tab" aria-selected="${k===cur}" data-k="${k}">${SETNAME[k]}<small>${info}</small></button>`}).join('');}
+tabs.addEventListener('click',e=>{const b=e.target.closest('.tab');if(!b)return;cur=+b.dataset.k;Q=SETS[cur];S=ST[cur];save();render();});
+
+function drawStrip(){
+  strip.innerHTML=Q.map((q,k)=>{
+    const inSet=S.set.includes(k);
+    const cls=['cell',S.ans[k]!==null&&inSet?'done':'',!S.done&&S.set[S.i]===k?'now':'',(k>0&&Q[k][0]!==Q[k-1][0])?'sep':''].join(' ');
+    return `<button class="${cls}" data-k="${k}" ${inSet?'':'disabled style="opacity:.3"'} aria-label="${k+1}번 문제"><span>${k+1}</span><i></i></button>`;
+  }).join('');
+}
+strip.addEventListener('click',e=>{const b=e.target.closest('.cell');if(!b||b.disabled)return;const k=+b.dataset.k;S.done=false;S.i=S.set.indexOf(k);S.warn=false;render();});
+
+function drawQ(){
+  const k=S.set[S.i],q=Q[k],last=S.i===S.set.length-1;
+  const left=S.set.filter(j=>S.ans[j]===null).length;
+  app.innerHTML=`<section class="card">
+    <div class="meta"><span class="chip">${P[q[0]]}</span><span>${S.i+1} / ${S.set.length} · 문제 ${k+1}</span></div>
+    <div class="q">${k+1}. ${q[1]}</div>
+    <div class="opts" role="radiogroup">${q[2].map((o,j)=>`<button class="opt ${S.ans[k]===j?'sel':''}" role="radio" aria-checked="${S.ans[k]===j}" data-j="${j}"><span class="bub">${j+1}</span><span>${o}</span></button>`).join('')}</div>
+    <div class="nav"><button class="btn" id="prev" ${S.i===0?'disabled':''}>← 이전</button>
+    ${last?`<button class="btn pri" id="grade">채점하기</button>`:`<button class="btn pri" id="next">다음 →</button>`}</div>
+    ${S.warn&&left?`<p class="warn">아직 안 푼 문제가 ${left}개 있어요. 그래도 채점하려면 한 번 더 누르세요.</p>`:''}
+    <p class="hint">키보드: 1–4 보기 선택 · ← → 이동 · 채점 전까지는 정답이 보이지 않아요</p></section>`;
+}
+app.addEventListener('click',e=>{
+  const o=e.target.closest('.opt');
+  if(o&&!S.done){S.ans[S.set[S.i]]=+o.dataset.j;S.warn=false;save();render();return;}
+  const id=e.target.closest('button')&&e.target.closest('button').id;
+  if(id==='prev'&&S.i>0){S.i--;S.warn=false;render();}
+  if(id==='next'){S.i++;S.warn=false;render();}
+  if(id==='grade'){const left=S.set.filter(j=>S.ans[j]===null).length;if(left&&!S.warn){S.warn=true;render();return;}S.done=true;S.warn=false;save();render();window.scrollTo(0,0);}
+  if(id==='retry'){const wrong=S.set.filter(j=>S.ans[j]!==Q[j][3]);wrong.forEach(j=>S.ans[j]=null);S.set=wrong;S.i=0;S.done=false;save();render();window.scrollTo(0,0);}
+  if(id==='reset'){ST[cur]=fresh(Q.length);S=ST[cur];save();render();window.scrollTo(0,0);}
+  const sc=e.target.closest('.sc');if(sc){const t=document.getElementById('ex'+sc.dataset.k);if(t){if(t.tagName==='DETAILS')t.open=true;else{const d=t.closest('details');if(d)d.open=true;}t.scrollIntoView({behavior:'smooth',block:'start'});}}
+});
+document.addEventListener('keydown',e=>{
+  if(S.done||e.target.closest('input,textarea'))return;
+  if(/^[1-4]$/.test(e.key)){S.ans[S.set[S.i]]=+e.key-1;S.warn=false;save();render();}
+  if(e.key==='ArrowRight'&&S.i<S.set.length-1){S.i++;render();}
+  if(e.key==='ArrowLeft'&&S.i>0){S.i--;render();}
+});
+
+function exCard(k,open){
+  const q=Q[k],a=S.ans[k],ok=a===q[3];
+  const mine=a===null?`<div class="ln mine"><span>내 답</span><span>안 풀었어요</span></div>`:ok?'':`<div class="ln mine"><span>내 답 ${N[a]}</span><span>${q[2][a]}<small>왜 틀렸나: ${q[4][a]}</small></span></div>`;
+  const inner=`<div class="qq">${k+1}. ${q[1]}</div>${mine}<div class="ln right"><span>정답 ${N[q[3]]}</span><span>${q[2][q[3]]}</span></div><div class="ln exp"><span>해설</span><span>${q[5]}</span></div>`;
+  return open?`<article class="ex" id="ex${k}"><span class="chip">${P[q[0]]}</span>${inner}</article>`:`<details class="ex" id="ex${k}"><summary>${k+1}번 · 정답 ${N[q[3]]} · ${q[1].split('<div')[0]}</summary>${inner}</details>`;
+}
+function drawResult(){
+  const set=S.set,correct=set.filter(k=>S.ans[k]===Q[k][3]),wrong=set.filter(k=>S.ans[k]!==Q[k][3]);
+  const parts=Object.keys(P).map(p=>{const ks=set.filter(k=>Q[k][0]===p);const c=ks.filter(k=>S.ans[k]===Q[k][3]).length;return ks.length?`<div class="prow"><span>${P[p]}</span><div class="bar"><span style="width:${c/ks.length*100}%"></span></div><em>${c} / ${ks.length}</em></div>`:''}).join('');
+  app.innerHTML=`<section>
+    <div class="score"><div class="big">${correct.length}<small> / ${set.length}</small></div><div class="parts">${parts}</div></div>
+    <h2>답안지</h2>
+    <div class="sheet">${set.map(k=>{const a=S.ans[k],ok=a===Q[k][3];return `<button class="sc ${ok?'o':'x'}" data-k="${k}"><b>${k+1}</b><span>${a===null?'–':N[a]} ${ok?'○':'✕ → '+N[Q[k][3]]}</span></button>`}).join('')}</div>
+    <div class="acts">${wrong.length?`<button class="btn pri" id="retry">틀린 ${wrong.length}문제만 다시 풀기</button>`:''}<button class="btn" id="reset">처음부터 다시</button></div>
+    ${wrong.length?`<h2>틀린 문제 해설 (${wrong.length})</h2>${wrong.map(k=>exCard(k,true)).join('')}`:`<h2>전부 맞혔어요</h2>`}
+    ${correct.length?`<details><summary>맞힌 문제 해설도 보기 (${correct.length})</summary>${correct.map(k=>exCard(k,false)).join('')}</details>`:''}
+  </section>`;
+}
+function render(){drawTabs();drawStrip();S.done?drawResult():drawQ();}
+const start=()=>render();
+if(h&&h.ready)h.ready(start);else start();
+}
+</script>
