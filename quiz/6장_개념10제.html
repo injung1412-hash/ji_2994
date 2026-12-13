@@ -1,0 +1,185 @@
+<title>6장 개념 10제</title>
+<meta name="claude:search" content="산업조직론 교재 6장 경제파급효과 개념 객관식 10문항. 물가파급효과(가격균형식, 피용자보수율, 간접효과, 수입투입계수)와 총산출액 변동요인 분해(불변가격표, Syrquin, 수입대체, 파셰·라스파이레스, 기여율)를 다룬다. 보기를 고르는 즉시 정답과 네 보기 모두의 해설이 나온다.">
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday (study)
+   IDEA an OMR answer sheet graded on the spot: each bubble turns green or red as you answer
+   PICTURE the OMR strip of 30 bubbles across the top, and the marked sheet on the result screen
+   COLOUR white ground, near-black ink, OMR pink-red as the working colour, green/red only for grading
+   TYPE IBM Plex Sans KR for everything, weight contrast
+   LAYOUT title + strip on top, one question card below, nav under it; phone stacks the same, strip wraps to 2 rows */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#141113);--ink:light-dark(#1d1a1c,#f2eef0);--muted:light-dark(#6b5f65,#b3a7ad);--omr:light-dark(#d6336c,#ff6f9c);--omr-soft:light-dark(#fdecf2,#3a1c28);--line:light-dark(#ecd5de,#3e2d34);--card:light-dark(#ffffff,#1c171a);--ok:light-dark(#1f7a4d,#62d69d);--ok-soft:light-dark(#e6f5ec,#15301f);--bad:light-dark(#c92a2a,#ff8080);--bad-soft:light-dark(#fdeaea,#3a1818)}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.6 "IBM Plex Sans KR",system-ui,sans-serif;margin:0;overflow-x:clip}
+.wrap{max-width:860px;margin:0 auto;padding-block:clamp(20px,4vw,44px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+h1{font-size:clamp(28px,4.4vw,40px);line-height:1.1;letter-spacing:-.02em;margin:0 0 6px;font-weight:700}
+.sub{color:var(--muted);margin:0 0 18px;font-size:15px}
+.strip{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:3px;border:1.5px solid var(--omr);border-radius:8px;padding:8px 8px 6px;background:var(--omr-soft)}
+.cell{appearance:none;border:0;background:none;padding:0;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:3px;color:var(--omr);font:600 10px/1 "IBM Plex Sans KR",sans-serif}
+.cell i{display:block;width:100%;max-width:16px;height:22px;border:1.5px solid var(--omr);border-radius:8px;background:var(--card)}
+.cell.done i{background:var(--omr)}
+.cell.now i{outline:2px solid var(--ink);outline-offset:1px}
+.cell.sep{margin-left:6px}
+.tabs{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 16px}
+.tabs[hidden]{display:none}
+.tab{appearance:none;min-height:44px;padding:6px 16px;border-radius:10px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);font:600 15px "IBM Plex Sans KR",sans-serif;cursor:pointer;text-align:left}
+.tab small{display:block;font-weight:400;font-size:13px;color:var(--muted)}
+.tab[aria-selected=true]{border-color:var(--omr);background:var(--omr-soft)}
+.bogi{margin-top:12px;padding:12px 14px;border:1.5px solid var(--line);border-radius:10px;font-weight:400;font-size:16px;line-height:1.7}
+.qq .bogi{font-size:15px}
+.legend{display:flex;flex-wrap:wrap;gap:14px;font-size:13px;color:var(--muted);margin:8px 0 22px}
+.legend b{color:var(--ink);font-weight:600}
+.card{border:1.5px solid var(--line);border-radius:14px;padding:clamp(18px,3vw,28px);background:var(--card)}
+.meta{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:12px;font-size:14px;color:var(--muted)}
+.chip{font-weight:600;color:var(--omr);border:1.5px solid var(--omr);border-radius:99px;padding:2px 10px;font-size:13px;white-space:nowrap}
+.q{font-size:clamp(18px,2.4vw,21px);line-height:1.5;font-weight:600;margin:0 0 18px}
+.opts{display:grid;gap:10px}
+.opt{appearance:none;display:flex;gap:14px;align-items:flex-start;text-align:left;width:100%;min-height:52px;padding:12px 14px;border:1.5px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink);font:16px/1.5 "IBM Plex Sans KR",sans-serif;cursor:pointer}
+.opt:hover{border-color:var(--omr)}
+.opt:focus-visible{outline:2px solid var(--omr);outline-offset:2px}
+.bub{flex:none;width:26px;height:30px;border:1.5px solid var(--omr);border-radius:13px;display:grid;place-items:center;color:var(--omr);font-weight:700;font-size:14px}
+.opt.sel{border-color:var(--omr);background:var(--omr-soft)}
+.opt.sel .bub{background:var(--omr);color:#fff}
+.nav{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:18px;flex-wrap:wrap}
+.btn{appearance:none;min-height:46px;padding:0 20px;border-radius:10px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);font:600 16px "IBM Plex Sans KR",sans-serif;cursor:pointer}
+.btn.pri{background:var(--omr);border-color:var(--omr);color:#fff}
+.btn:disabled{opacity:.4;cursor:default}
+.btn:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+.warn{color:var(--bad);font-size:14px;margin:10px 0 0;text-align:right}
+.hint{color:var(--muted);font-size:13px;margin-top:14px}
+.score{display:grid;grid-template-columns:auto minmax(0,1fr);gap:clamp(18px,4vw,40px);align-items:center;margin-bottom:24px}
+.big{font-size:clamp(56px,10vw,84px);font-weight:700;line-height:1;letter-spacing:-.03em;white-space:nowrap}
+.big small{font-size:.38em;color:var(--muted);font-weight:500}
+.parts{display:grid;gap:10px}
+.prow{display:grid;grid-template-columns:7.5em minmax(0,1fr) 3.4em;gap:10px;align-items:center;font-size:14px}
+.bar{height:12px;border-radius:6px;background:var(--omr-soft);overflow:hidden}
+.bar span{display:block;height:100%;background:var(--omr)}
+.prow em{font-style:normal;text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+.sheet{display:grid;grid-template-columns:repeat(auto-fill,minmax(112px,1fr));gap:6px;margin:8px 0 26px}
+.sc span{white-space:nowrap}
+.sc{border:1.5px solid var(--line);border-radius:8px;padding:6px 8px;font-size:13px;display:flex;justify-content:space-between;gap:6px;cursor:pointer;background:var(--card);color:var(--ink);font-family:inherit;text-align:left}
+.sc.o{border-color:var(--ok);background:var(--ok-soft)}
+.sc.x{border-color:var(--bad);background:var(--bad-soft)}
+.sc b{font-weight:700}
+h2{font-size:22px;letter-spacing:-.01em;margin:26px 0 12px}
+.ex{border:1.5px solid var(--line);border-radius:12px;padding:16px 18px;margin-bottom:12px;background:var(--card)}
+.ex .qq{font-weight:600;margin:4px 0 10px}
+.ln{display:grid;grid-template-columns:5.2em minmax(0,1fr);gap:8px;padding:8px 10px;border-radius:8px;margin-top:6px;font-size:15px}
+.ln.mine{background:var(--bad-soft)}
+.ln.mine span:first-child{color:var(--bad);font-weight:700}
+.ln.right{background:var(--ok-soft)}
+.ln.right span:first-child{color:var(--ok);font-weight:700}
+.ln.exp{background:var(--omr-soft)}
+.ln.exp span:first-child{color:var(--omr);font-weight:700}
+.ln small{display:block;color:var(--muted);font-size:14px;margin-top:2px}
+details{margin-top:8px}
+summary{cursor:pointer;font-weight:600;padding:8px 0}
+.acts{display:flex;gap:10px;flex-wrap:wrap;margin:10px 0 6px}
+@media(max-width:640px){.strip{grid-template-columns:repeat(10,minmax(0,1fr));row-gap:8px}.cell.sep{margin-left:0}.score{grid-template-columns:1fr}.prow{grid-template-columns:6.5em minmax(0,1fr) 3.2em}.ln{grid-template-columns:1fr;gap:2px}}
+@media(prefers-reduced-motion:no-preference){.opt,.cell i{transition:background .12s,border-color .12s}}
+
+.tally{display:flex;gap:16px;align-items:baseline;font-size:15px;color:var(--muted);margin:10px 0 0}
+.tally b{color:var(--ink);font-size:18px}
+.cell.ok i{background:var(--ok);border-color:var(--ok)}
+.cell.bad i{background:var(--bad);border-color:var(--bad)}
+.opt.lock{cursor:default}
+.opt.lock:hover{border-color:var(--line)}
+.opt.ok,.opt.ok:hover{border-color:var(--ok);background:var(--ok-soft)}
+.opt.ok .bub{background:var(--ok);border-color:var(--ok);color:#fff}
+.opt.bad,.opt.bad:hover{border-color:var(--bad);background:var(--bad-soft)}
+.opt.bad .bub{background:var(--bad);border-color:var(--bad);color:#fff}
+.ot{display:flex;flex-direction:column;gap:6px;min-width:0}
+.why{font-size:14.5px;line-height:1.55;color:var(--ink);opacity:.85;border-top:1px dashed var(--line);padding-top:6px}
+.tag{display:inline-block;font-size:12px;font-weight:700;border-radius:99px;padding:1px 8px;margin-right:6px;vertical-align:1px}
+.tag.o{background:var(--ok);color:#fff}
+.tag.x{background:var(--bad);color:#fff}
+.verdict{font-weight:700;font-size:18px;margin:4px 0 14px}
+.verdict.o{color:var(--ok)}
+.verdict.x{color:var(--bad)}
+.exp{margin-top:14px;border-left:4px solid var(--omr);background:var(--omr-soft);padding:12px 14px;border-radius:8px;font-size:15px;line-height:1.6}
+.exp b{color:var(--omr)}
+</style>
+
+<div class="wrap">
+  <h1>6장 개념 10제</h1>
+  <p class="sub">교재 6장 경제파급효과 · 개념 문제 10개 · 고르는 즉시 정답과 네 보기 모두의 해설</p>
+  <div class="strip" id="strip" aria-label="답안지 진행 상황"></div>
+  <div class="tally" id="tally"></div>
+  <div class="legend"><span><b>1–5</b> 물가파급효과</span><span><b>6–10</b> 총산출액 변동요인 분해</span></div>
+  <main id="app"></main>
+</div>
+<script>
+{
+const P={'1':'물가파급효과','2':'변동요인 분해'};
+const Q=[["1", "산업연관표로 물가파급효과를 분석할 수 있는 근거로 옳은 것은?", ["각 부문의 수요곡선과 공급곡선을 모두 직접 추정할 수 있어서", "소비자의 선호 변화를 부문별로 정확하게 측정할 수 있어서", "부문별 이윤극대화 조건 MR = MC를 표에서 바로 읽을 수 있어서", "단위 가격을 중간투입비용과 부가가치의 합으로 쓸 수 있어서"], 3, ["산업연관 가격 모형은 수요·공급곡선을 추정하지 않아요. 비용 구조(투입계수)만 써요.", "선호(수요) 변화는 가격 모형에 들어가지 않아요.", "한계 조건이 아니라 회계적 비용 구성(평균 비용)으로 가격을 설명해요.", "정답. 투입산출표의 각 열 = 투입계수 × 투입재 가격 + 부가가치 → 가격균형식을 세울 수 있어요."], "분석 대상 = 임금, 원재료 가격, 환율 등 비용 측 변동이 각 부문 생산물 가격에 미치는 직·간접 파급효과(6장 1절)."], ["1", "임금 10% 인상 시나리오에서 각 부문의 단위비용이 처음에 얼마나 오르는지를 결정하는 것은?", ["각 부문의 피용자보수율(단위당 인건비 비중)", "각 부문의 총산출 가운데 수출 비중", "각 부문의 최종수요 비중", "각 부문의 수입투입계수(단위당 수입 중간재 비중)"], 0, ["정답. 단위비용 상승 = 피용자보수율 × 10% → 그 뒤 (I − A_dᵀ)⁻¹을 통해 연쇄 파급. 인건비 비중이 큰 서비스가 4.438%로 가장 크게 올라요.", "수출 비중은 가격 파급과 관계없어요.", "가격 모형은 최종수요를 쓰지 않아요.", "수입투입계수는 환율·수입품 가격 충격이 들어가는 경로예요."], "Δp = (I − A_dᵀ)⁻¹ × diag(피용자보수율) × Δw. 공산품만 임금이 오르면 Δw = [0, 10, 0]."], ["1", "〈표 VI-1〉에서 공산품 부문만 임금이 10% 올랐는데도 농산품 가격이 0.497% 오르는 이유로 옳은 것은?", ["공산품 임금이 오르면 농산품 수입 가격도 함께 오르기 때문에", "농산품 부문의 임금도 함께 10% 오르기 때문에", "농산품이 공산품을 중간재로 써서 그 비용이 함께 올라서", "공산품 가격이 오르면 대체재인 농산품 수요가 늘어나기 때문에"], 2, ["수입품 가격은 이 시나리오에서 변하지 않아요.", "이 시나리오에서는 공산품 임금만 올라요.", "정답. 이것이 간접 효과예요. 공산품 1.711% → 중간재 연관을 따라 농산품 0.497%, 서비스 0.308%.", "가격 모형에는 수요 변화가 들어가지 않아요."], "역행렬 (I − A_dᵀ)⁻¹이 이런 연쇄 효과를 모두 잡아요. 농산품(0.497) > 서비스(0.308) 순서도 기억해 두세요."], ["1", "〈표 VI-1〉에서 수입 농산품 가격만 10% 오를 때의 파급효과가 농산품(0.019%)보다 공산품(0.062%)에서 더 큰 이유로 가장 적절한 것은?", ["공산품 부문의 총산출 가운데 수출 비중이 농산품보다 크기 때문이다", "농산품의 피용자보수율이 더 높기 때문이다", "농산품 가격은 정부 수급정책으로 일정 수준에 고정되기 때문이다", "공산품(식품 가공 등)이 수입 농산품을 중간재로 더 많이 써서"], 3, ["가격 파급은 수출과 관계없이 투입 구조로 결정돼요.", "피용자보수율은 임금 인상 시나리오에서 쓰여요.", "교재에 그런 가정은 없어요.", "정답. 교재 코드의 수입투입계수에서 수입 농산품 계수가 공산품 부문(식품 가공 등) 쪽에 있어요. 그래서 농산품 자신보다 공산품이 더 영향을 받아요."], "직관과 다른 결과라 함정으로 나오기 좋아요. 수입가격 충격의 경로: Δp = (I − A_dᵀ)⁻¹·A_mᵀ·Δp_m."], ["1", "산업연관분석의 수량 모형과 가격 모형이 각각 답하는 질문을 바르게 연결한 것은?", ["수량 모형: 비용이 바뀌면 가격이 얼마나 변하나 / 가격 모형: 최종수요가 바뀌면 산출이 얼마나 변하나", "수량 모형: 최종수요가 바뀌면 산출이 얼마나 변하나 / 가격 모형: 비용이 바뀌면 가격이 얼마나 변하나", "두 모형 모두 최종수요 변화가 가격에 미치는 영향을 분석한다", "두 모형 모두 수입품 가격 변화가 수출에 미치는 영향을 분석한다"], 1, ["두 모형의 역할이 뒤바뀌었어요.", "정답. 수량 (I − A_d)⁻¹: 행 방향(판매 구조). 가격 (I − A_dᵀ)⁻¹: 열 방향(비용 구조).", "가격 모형은 최종수요를 쓰지 않아요.", "물가파급효과는 국내 생산물 가격에 미치는 영향을 봐요."], "같은 투입계수 행렬을 쓰되, 수량은 그대로, 가격은 전치해서 써요."], ["2", "두 시점의 총산출액 변동요인을 경상가격 투입산출표로 분해할 때 생기는 문제로 옳은 것은?", ["경상가격표를 쓰면 기술구조 변화 효과가 언제나 0으로 계산된다", "물가만 올라도 산출이 늘어난 것처럼 보여 물량 변화와 섞인다", "수입대체효과를 아예 계산할 수 없다", "경상가격표를 쓰면 수출 변동효과가 언제나 음(−)으로 계산된다"], 1, ["기술구조 효과가 0이 되는 이유는 없어요.", "정답. 그래서 특정 연도 가격 기준의 불변(실질)가격표를 써서 가격변동을 없애고 순수 물량 변화만 분해해요.", "경상가격표에도 수입거래표는 있어요. 문제는 가격 효과가 섞인다는 거예요.", "수출 효과의 부호와는 관계없어요."], "교재는 2010년·2015년 불변산업연관표(한국은행)를 사용했어요."], ["2", "Syrquin(1976) 방식으로 총산출액 변동요인을 분해할 때 필요한 자료로 가장 적절한 것은?", ["한 시점의 경상가격 기준 총거래표 한 장", "한 시점의 수입투입계수 행렬 하나만", "두 시점의 부문별 임금 수준과 고용 통계", "두 시점의 불변가격 국산거래표와 수입거래표"], 3, ["경상가격이면 가격 효과가 섞이고, 한 시점으로는 \"변동\"을 분해할 수 없어요.", "두 시점의 국산·수입 거래표가 모두 필요해요.", "임금·고용 통계는 물가파급(임금 시나리오)과 관련된 자료예요.", "정답. 국산·수입거래표를 함께 써야 수입대체효과를 최종재와 중간재로 나눌 수 있고, 두 시점의 불변가격표여야 물량 변화를 비교할 수 있어요."], "Chenery(1960) → Chenery·Shishido·Watanabe(1962)는 수입대체를 최종재·중간재로 나누지 못함 → Syrquin(1976)이 해결, 오늘날 가장 널리 쓰임."], ["2", "국산화가 진행되어 수입품이 차지하던 몫을 국산품이 대체했다면, 그 기간의 수입대체효과는 어떻게 나타나는가?", ["항상 0으로 나타난다", "음(−)의 값으로 총산출액 감소에 기여한다", "양(+)의 값으로 총산출액 증가에 기여한다", "수출 변동효과에 포함되어 따로 나타나지 않는다"], 2, ["수입 비중이 변하면 0이 아니에요.", "음(−)은 수입이 국내 생산을 대체한 경우예요.", "정답. 국산품이 수입품을 대체하면 국내 생산이 늘어나므로 양(+)이에요. 2010~2015년은 반대로 수입 비중이 커져 음(−)이었어요(−5.9%, −5.4%).", "수입대체효과는 수출과 별개 요인이에요(5대 요인 중 두 개)."], "수입대체효과의 부호 = 수입 비중 변화의 방향. 최종재(최종수요 중 수입 비중)와 중간재(중간투입 중 수입 비중)로 나눠요."], ["2", "〈표 VI-2〉에서 같은 기간인데도 파셰 방식과 라스파이레스 방식의 기여율이 다르게 나오는 이유로 옳은 것은?", ["한쪽은 국산거래표만, 다른 쪽은 수입거래표만 사용하기 때문이다", "어느 시점의 계수(구조)를 기준(가중치)으로 쓰느냐가 서로 달라서", "한쪽은 경상가격표를, 다른 쪽은 불변가격표를 각각 사용하기 때문이다", "두 방식은 분해 요인 수가 달라서"], 1, ["두 방식 모두 국산·수입거래표를 함께 써요.", "정답. 파셰는 비교연도(2015), 라스파이레스는 기준연도(2010) 기준이에요. 기준이 다르면 요인별 크기가 달라져요(예: 농산품 수출 268.4% vs 306.3%).", "두 방식 모두 불변가격표를 써요.", "두 방식 모두 같은 5대 요인으로 분해해요."], "전부문 순위는 두 방식에서 같아요: 수출(58.5 / 59.2) > 국내최종수요(47.0 / 47.0) > 기술구조(5.8 / 6.7)."], ["2", "〈표 VI-2〉에서 농산품의 수출 변동효과 기여율이 268.4%처럼 100%를 넘을 수 있는 이유로 옳은 것은?", ["기술구조 등 다른 요인이 음(−)으로 상쇄해 합계가 100%가 되어서", "그 기간 농산품 수출액이 농산품 총산출액보다 커졌기 때문이다", "기여율은 요인마다 따로 100%를 기준으로 계산하는 값이기 때문이다", "계산 오류라 100%로 고쳐야 해서"], 0, ["정답. 농산품(파셰): 119.3 + 268.4 − 75.3 − 35.9 − 176.5 = 100. 기술구조(−176.5%)와 수입대체가 크게 깎아 먹었어요.", "수출이 산출보다 커진다는 뜻이 아니라, 산출 \"증가분\"에서 수출 요인의 몫이 그만큼 크다는 뜻이에요.", "기여율은 각 요인의 변동을 \"전체 변동\"으로 나눈 값이라 합이 100이 돼요.", "오류가 아니라 음(−)의 요인이 있을 때 자연스럽게 생기는 결과예요."], "기여율(%) = 요인별 변동 ÷ 총산출 변동 × 100. 합은 100%, 개별 요인은 음수이거나 100% 초과 가능."]];
+const N='①②③④';
+const KEY='io-quiz-ch6-concept-v1';
+const app=document.getElementById('app'),strip=document.getElementById('strip'),tally=document.getElementById('tally');
+let S={ans:Array(Q.length).fill(null),i:0,view:'q'};
+const ok=v=>v&&Array.isArray(v.ans)&&v.ans.length===Q.length;
+try{const v=JSON.parse(localStorage.getItem(KEY)||'null');if(ok(v))S=Object.assign(S,v);}catch(e){}
+const h=window.claude&&window.claude.hot;
+if(h&&h.data&&ok(h.data))S=Object.assign(S,h.data);
+if(h&&h.snapshot)h.snapshot(()=>S);
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+const right=k=>S.ans[k]===Q[k][3];
+function drawStrip(){
+  strip.innerHTML=Q.map((q,k)=>{const a=S.ans[k];const cls=['cell',a===null?'':(right(k)?'ok':'bad'),S.view==='q'&&S.i===k?'now':'',(k>0&&Q[k][0]!==Q[k-1][0])?'sep':''].join(' ');
+  return `<button class="${cls}" data-k="${k}" aria-label="${k+1}번 문제"><span>${k+1}</span><i></i></button>`}).join('');
+  const n=S.ans.filter(a=>a!==null).length,c=Q.filter((q,k)=>right(k)).length;
+  tally.innerHTML=`<span>푼 문제 <b>${n}</b> / ${Q.length}</span><span>맞힌 문제 <b>${c}</b></span>`;
+}
+strip.addEventListener('click',e=>{const b=e.target.closest('.cell');if(!b)return;S.i=+b.dataset.k;S.view='q';save();render();});
+function drawQ(){
+  const k=S.i,q=Q[k],a=S.ans[k],done=a!==null,last=k===Q.length-1;
+  const opts=q[2].map((o,j)=>{
+    let cls='opt',tag='';
+    if(done){cls+=' lock';if(j===q[3]){cls+=' ok';tag='<span class="tag o">정답</span>';}else if(j===a){cls+=' bad';tag='<span class="tag x">내 답</span>';}}
+    return `<button class="${cls}" role="radio" aria-checked="${a===j}" data-j="${j}" ${done?'aria-disabled="true"':''}><span class="bub">${j+1}</span><span class="ot"><span>${tag}${o}</span>${done?`<span class="why">${q[4][j]}</span>`:''}</span></button>`;}).join('');
+  app.innerHTML=`<section class="card">
+    <div class="meta"><span class="chip">${P[q[0]]}</span><span>${k+1} / ${Q.length}</span></div>
+    <div class="q">${k+1}. ${q[1]}</div>
+    ${done?`<p class="verdict ${right(k)?'o':'x'}">${right(k)?'정답이에요!':`틀렸어요. 정답은 ${N[q[3]]}번이에요.`}</p>`:''}
+    <div class="opts" role="radiogroup">${opts}</div>
+    ${done?`<div class="exp"><b>핵심 정리</b> ${q[5]}</div>`:''}
+    <div class="nav"><button class="btn" id="prev" ${k===0?'disabled':''}>← 이전</button>
+    ${last?`<button class="btn pri" id="res">결과 보기</button>`:`<button class="btn pri" id="next">${done?'다음 문제 →':'건너뛰기 →'}</button>`}</div>
+    <p class="hint">키보드: 1–4 보기 선택 · ← → 이동 · 고르는 즉시 정답과 해설이 나와요</p></section>`;
+}
+function drawRes(){
+  const c=Q.filter((q,k)=>right(k)).length,wrong=Q.map((q,k)=>k).filter(k=>S.ans[k]!==null&&!right(k)),blank=Q.map((q,k)=>k).filter(k=>S.ans[k]===null);
+  const parts=Object.keys(P).map(p=>{const ks=Q.map((q,k)=>k).filter(k=>Q[k][0]===p);const cc=ks.filter(right).length;return `<div class="prow"><span>${P[p]}</span><div class="bar"><span style="width:${cc/ks.length*100}%"></span></div><em>${cc} / ${ks.length}</em></div>`}).join('');
+  const sheet=Q.map((q,k)=>{const a=S.ans[k];const st=a===null?'':(right(k)?'o':'x');return `<button class="sc ${st}" data-k="${k}"><b>${k+1}</b><span>${a===null?'안 풂':(right(k)?N[a]+' ○':N[a]+' × → '+N[q[3]])}</span></button>`}).join('');
+  app.innerHTML=`<section class="card"><div class="score"><div class="big">${c}<small> / ${Q.length}</small></div><div class="parts">${parts}</div></div>
+  <h2 style="margin-top:0">답안지</h2><div class="sheet" id="sheet">${sheet}</div>
+  <div class="acts">${wrong.length?`<button class="btn pri" id="retry">틀린 ${wrong.length}문제 다시 풀기</button>`:''}${blank.length?`<button class="btn" id="goblank">안 푼 ${blank.length}문제 풀기</button>`:''}<button class="btn" id="reset">처음부터 다시</button></div>
+  <p class="hint">답안지 칸을 누르면 그 문제의 해설로 돌아가요</p></section>`;
+}
+function render(){drawStrip();S.view==='res'?drawRes():drawQ();}
+app.addEventListener('click',e=>{
+  const o=e.target.closest('.opt');
+  if(o&&S.view==='q'){if(S.ans[S.i]!==null)return;S.ans[S.i]=+o.dataset.j;save();render();return;}
+  const b=e.target.closest('button');if(!b)return;
+  if(b.id==='prev'&&S.i>0){S.i--;}
+  else if(b.id==='next'){S.i=Math.min(S.i+1,Q.length-1);}
+  else if(b.id==='res'){S.view='res';}
+  else if(b.classList.contains('sc')){S.i=+b.dataset.k;S.view='q';}
+  else if(b.id==='retry'){const w=Q.map((q,k)=>k).filter(k=>S.ans[k]!==null&&!right(k));w.forEach(k=>S.ans[k]=null);S.i=w[0];S.view='q';}
+  else if(b.id==='goblank'){S.i=S.ans.indexOf(null);S.view='q';}
+  else if(b.id==='reset'){S={ans:Array(Q.length).fill(null),i:0,view:'q'};}
+  else return;
+  save();render();window.scrollTo({top:0});
+});
+document.addEventListener('keydown',e=>{
+  if(S.view!=='q'||e.metaKey||e.ctrlKey||e.altKey)return;
+  if(/^[1-4]$/.test(e.key)&&S.ans[S.i]===null){S.ans[S.i]=+e.key-1;save();render();}
+  else if(e.key==='ArrowRight'&&S.i<Q.length-1){S.i++;save();render();}
+  else if(e.key==='ArrowLeft'&&S.i>0){S.i--;save();render();}
+});
+render();
+}
+</script>
