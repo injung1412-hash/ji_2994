@@ -120,6 +120,14 @@ def is_agg_code(c):
     return c is not None and len(c) == 4 and c.isdigit() and c[0] == "9"
 
 
+NO_OUTPUT = "국내 생산 없음(수입만)"
+
+
+def _no_output_error(lv, code, what):
+    return ValueError("「%s」 부문은 국내 산출이 0인(수입만 있는) 부문이라 %s 계산할 수 없습니다. "
+                      "수입품 가격 상승은 08 가격파급효과의 「수입품 가격 상승」으로 계산하세요." % (lv.names[lv.idx[code]], what))
+
+
 def safe_div(a, b):
     a = np.asarray(a, dtype=float)
     b = np.asarray(b, dtype=float)
@@ -586,22 +594,23 @@ def structure(key):
     rows = []
     for i, (c, n) in enumerate(zip(lv.codes, lv.names)):
         x = lv.x[i]
+        z = x == 0
         rows.append({
             "code": c, "name": n,
             "output": fnum(x), "va": fnum(lv.va[i]), "int_in": fnum(zcol[i]),
             "imports": fnum(lv.imp_tot[i]), "exports": fnum(exp[i]), "supply": fnum(lv.tot_sup[i]),
-            "va_rate": fnum(safe_div(lv.va[i], x) * 100),
-            "int_rate": fnum(safe_div(zcol[i], x) * 100),
-            "dom_rate": fnum(safe_div(zdcol[i], zcol[i]) * 100),
-            "dom_int_rate": fnum(safe_div(zdcol[i], x) * 100),
-            "imp_dep": fnum(safe_div(zmcol[i], x) * 100),
-            "export_rate": fnum(safe_div(exp[i], x) * 100),
+            "va_rate": None if z else fnum(safe_div(lv.va[i], x) * 100),
+            "int_rate": None if z else fnum(safe_div(zcol[i], x) * 100),
+            "dom_rate": None if z else fnum(safe_div(zdcol[i], zcol[i]) * 100),
+            "dom_int_rate": None if z else fnum(safe_div(zdcol[i], x) * 100),
+            "imp_dep": None if z else fnum(safe_div(zmcol[i], x) * 100),
+            "export_rate": None if z else fnum(safe_div(exp[i], x) * 100),
             "import_rate": fnum(safe_div(lv.imp_tot[i], lv.tot_sup[i]) * 100),
             "int_dem_rate": fnum(safe_div(lv.int_dem[i], lv.tot_dem[i]) * 100),
-            "wage_share": fnum(safe_div(lv.VA[0, i], lv.va[i]) * 100),
+            "wage_share": None if z else fnum(safe_div(lv.VA[0, i], lv.va[i]) * 100),
             "output_share": fnum(safe_div(x, lv.x.sum()) * 100),
             "va_share": fnum(safe_div(lv.va[i], lv.va.sum()) * 100),
-            "cons": fnum(cons[i]), "inv": fnum(inv[i]),
+            "cons": fnum(cons[i]), "inv": fnum(inv[i]), "zero": bool(z),
         })
     return emit({"level": key, "label": lv.label, "rows": rows, "macro": _macro(lv)})
 
@@ -673,8 +682,12 @@ def linkage(key, code, top=15):
         "imports": fnum(lv.imp_tot[j]), "import_rate": fnum(safe_div(lv.imp_tot[j], lv.tot_sup[j]) * 100),
         "backward_direct": fnum(lv.Ad[:, j].sum()), "forward_direct": fnum(lv.Ad[j, :].sum()),
         "prod_mult": fnum(mu["prod"][j]), "influence": fnum(mu["influence"][j]),
-        "sensitivity": fnum(mu["sensitivity"][j]),
+        "sensitivity": fnum(mu["sensitivity"][j]), "zero": bool(x == 0),
     }
+    if x == 0:   # 국내 생산이 없으면 투입구조·유발계수는 정의되지 않음
+        for k in ("int_rate", "va_rate", "imp_dep", "dom_rate", "backward_direct", "forward_direct",
+                  "prod_mult", "influence", "sensitivity"):
+            summary[k] = None
     return emit({"code": code, "name": lv.names[j], "summary": summary, "inputs": inputs,
                  "va": va, "sales": sales, "fd": fd})
 
@@ -695,13 +708,19 @@ def multipliers(key):
         quad = ("Ⅰ 전·후방 모두 높음" if inf >= 1 and sen >= 1 else
                 "Ⅱ 전방연쇄형(감응도↑)" if sen >= 1 else
                 "Ⅳ 후방연쇄형(영향력↑)" if inf >= 1 else "Ⅲ 독립형(모두 낮음)")
+        z = lv.x[i] == 0
         r = {"code": c, "name": n, "prod": fnum(mu["prod"][i]), "va": fnum(mu["va"][i]),
              "imp": fnum(mu["imp"][i]), "influence": fnum(inf), "sensitivity": fnum(sen),
-             "quadrant": quad, "output": fnum(lv.x[i]), "zero": bool(lv.x[i] == 0)}
+             "quadrant": quad, "output": fnum(lv.x[i]), "zero": bool(z)}
         if em:
             r["emp"] = fnum(emp[i])
             r["wage"] = fnum(wag[i])
             r["emp_coef"] = fnum(e[i] * 1000.0)
+        if z:   # 국내 산출이 0이면 열이 단위벡터라 계수가 1·0으로 나오지만 의미가 없음 → 표시하지 않음
+            for k in ("prod", "va", "imp", "influence", "sensitivity", "emp", "wage", "emp_coef"):
+                if k in r:
+                    r[k] = None
+            r["quadrant"] = NO_OUTPUT
         rows.append(r)
     return emit({"level": key, "label": lv.label, "rows": rows,
                  "employment": bool(em), "employment_exact": bool(em and em[2])})
@@ -753,7 +772,12 @@ def fd_effects(key, item):
         if em:
             r["emp"] = fnum(emp_all[i, ks].sum())
         sector.append(r)
+    fd_tot_sel = lv.Fd[:, ks].sum()
+    emp_tot_sel = emp_all[:, ks].sum() if em else 0
     for i, r in enumerate(sector):
+        r["fd_share"] = fnum(safe_div(lv.Fd[i, ks].sum(), fd_tot_sel) * 100)
+        if em:
+            r["emp_share"] = fnum(safe_div(emp_all[i, ks].sum(), emp_tot_sel) * 100)
         r["direct_ratio"] = fnum(safe_div(lv.Fd[i, ks].sum(), lv.x[i]) * 100) if lv.x[i] > 0 else None
         r["dep_ratio"] = fnum(safe_div(prod_all[i, ks].sum(), lv.x[i]) * 100) if lv.x[i] > 0 else None
     sector.sort(key=lambda r: -(r["prod"] or 0))
@@ -793,6 +817,8 @@ def simulate(key, payload):
             raise ValueError("수요 변화액은 유한한 숫자여야 합니다.")
         if s["code"] not in lv.idx:
             raise ValueError("현재 분류에 없는 부문 코드: " + str(s["code"]))
+        if lv.x[lv.idx[s["code"]]] == 0 and a != 0:
+            raise _no_output_error(lv, s["code"], "국산품 수요충격을")
         f_in[lv.idx[s["code"]]] += a
     if not np.any(f_in != 0):
         raise ValueError("0이 아닌 수요 변화액을 한 개 이상 입력하세요.")
@@ -854,8 +880,11 @@ def price(key, payload):
         raise ValueError("상승률을 확인하세요.")
     n = lv.n
     dpm = np.zeros(n)
+    usage = None
     if mode == "domestic":
         k = lv.idx[p["code"]]
+        if lv.x[k] == 0:
+            raise _no_output_error(lv, p["code"], "국산품 가격 상승을")
         others = [i for i in range(n) if i != k]
         Aoo = lv.Ad[np.ix_(others, others)]
         dp_o = r * lv.Ad[k, others] @ np.linalg.inv(np.eye(n - 1) - Aoo)
@@ -868,6 +897,12 @@ def price(key, payload):
         dp = r * lv.Am[k, :] @ lv.L
         dpm[k] = r
         label = "%s(수입품) 가격 %.1f%% 상승" % (lv.names[k], r * 100)
+        # 수입품 k가 어디에 쓰였나(수입거래표의 행): 중간투입·소비·투자·재고 등·수출
+        parts = [("중간투입(기업이 생산에 사용)", lv.Zm[k].sum()), ("소비(가계·정부)", lv.Fm[k, 0:2].sum()),
+                 ("고정자본형성(설비·건설 투자)", lv.Fm[k, 2:4].sum()), ("재고증감·귀중품", lv.Fm[k, 4:6].sum()),
+                 ("수출(재수출)", lv.Fm[k, 6])]
+        tot_use = sum(v for _, v in parts if v > 0)   # 재고 감소(음수)는 비중 계산의 분모에서 제외
+        usage = [{"name": nm_, "value": fnum(v), "share": fnum(safe_div(v, tot_use) * 100)} for nm_, v in parts]
     else:
         item = p.get("item", "9610")
         if item == "all":
@@ -885,10 +920,14 @@ def price(key, payload):
     fd_d = lv.Fd.sum(1)
     fd_m = lv.Fm.sum(1)
     fd_idx = safe_div((fd_d * dp).sum() + (fd_m * dpm).sum(), fd_d.sum() + fd_m.sum())
-    rows = [{"code": c, "name": nm, "dp": fnum(dp[i] * 100), "output": fnum(lv.x[i])}
+    den = cons_d.sum() + cons_m.sum()
+    contrib = (cons_d * dp + cons_m * dpm) / den * 100      # 부문별 소비자물가 기여(%p)
+    rows = [{"code": c, "name": nm, "dp": fnum(dp[i] * 100), "output": fnum(lv.x[i]),
+             "cons_contrib": fnum(contrib[i]),
+             "cons_contrib_share": fnum(safe_div(contrib[i], cons_idx * 100) * 100) if cons_idx else None}
             for i, (c, nm) in enumerate(zip(lv.codes, lv.names))]
     rows.sort(key=lambda q: -abs(q["dp"] or 0))
-    return emit({"level": key, "label": label, "rows": rows,
+    return emit({"level": key, "label": label, "rows": rows, "usage": usage,
                  "indices": {"consumer": fnum(cons_idx * 100), "producer": fnum(prod_idx * 100),
                              "final": fnum(fd_idx * 100)}})
 
@@ -902,6 +941,8 @@ def compare(basic_code, amount):
     if row is None:
         raise ValueError("기본부문 코드를 찾을 수 없습니다: " + str(basic_code))
     amount = float(amount)
+    if "basic" in LV and LV["basic"].x[LV["basic"].idx[basic_code]] == 0:
+        raise _no_output_error(LV["basic"], basic_code, "생산유발계수를")
     out = []
     for key in LEVEL_ORDER:
         lv = LV.get(key)
@@ -995,6 +1036,7 @@ def price_batch(key, rate):
         rows.append({"code": c, "name": lv.names[i], "goods": lmap.get(c) in GOODS_LARGE,
                      "imports": fnum(imp[i]), "consumer": fnum(cons[i]), "direct": fnum(direct[i]),
                      "indirect": fnum(indirect[i]), "producer": fnum(prod[i]),
+                     "direct_share": fnum(safe_div(direct[i], cons[i]) * 100) if cons[i] > 0 else None,
                      "per_tril": fnum(cons[i] / (imp[i] / 1e6))})
 
     def ranks(sub, field, name):
@@ -1009,8 +1051,14 @@ def price_batch(key, rate):
     for q in rows:
         q["rel_bench"] = fnum(safe_div(q["per_tril"], bench["per_tril"]))
     rows.sort(key=lambda q: -(q["consumer"] or 0))
+    def total(sub):   # 선형 모형이므로 모든 품목이 동시에 오를 때의 영향 = 품목별 영향의 합
+        c = sum(q["consumer"] for q in sub)
+        d_ = sum(q["direct"] for q in sub)
+        return {"consumer": fnum(c), "direct": fnum(d_), "indirect": fnum(c - d_),
+                "direct_share": fnum(safe_div(d_, c) * 100), "producer": fnum(sum(q["producer"] for q in sub))}
     summary = {
         "rate": r * 100, "n_all": len(rows), "n_goods": len(goods),
+        "total_goods": total(goods), "total_all": total(rows),
         "spearman_goods": fnum(_spearman([q["imports"] for q in goods], [q["consumer"] for q in goods]), 4),
         "spearman_all": fnum(_spearman([q["imports"] for q in rows], [q["consumer"] for q in rows]), 4),
         "bench": {"code": bench["code"], "name": bench["name"]},
@@ -1038,7 +1086,8 @@ def compare_all():
         if b.x[i] <= 0:
             continue
         base = mu["basic"][i]
-        q = {"code": r["basic"], "name": r["basic_name"], "output": fnum(b.x[i]), "basic": fnum(base)}
+        q = {"code": r["basic"], "name": r["basic_name"], "output": fnum(b.x[i]), "basic": fnum(base),
+             "int_rate": fnum(safe_div(b.Z[:, i].sum(), b.x[i]) * 100)}
         for key in ("small", "mid", "large"):
             lv = LV[key]
             p = mu[key][lv.idx[r[key]]]
@@ -1054,6 +1103,8 @@ def compare_all():
         d = np.array([q[key + "_diff"] for q in rows])
         hi, lo = int(np.argmax(d)), int(np.argmin(d))
         summary.append({"level": key, "label": LEVEL_LABEL[key], "mean_abs": fnum(np.abs(d).mean()),
+                        "pos_pct": fnum((d > 0).mean() * 100), "neg_pct": fnum((d < 0).mean() * 100),
+                        "mean_signed": fnum(d.mean()),
                         "wmean_abs": fnum((np.abs(d) * out).sum() / out.sum()),
                         "over10": int((np.abs(d) > 10).sum()), "over10_pct": fnum((np.abs(d) > 10).mean() * 100),
                         "max": fnum(d[hi]), "max_name": rows[hi]["name"], "min": fnum(d[lo]), "min_name": rows[lo]["name"]})
@@ -1062,8 +1113,24 @@ def compare_all():
     test = {"threshold": 20.0, "n_hi": int((sh >= 20).sum()), "n_lo": int((sh < 20).sum()),
             "mean_hi": fnum(ad[sh >= 20].mean()), "mean_lo": fnum(ad[sh < 20].mean()),
             "spearman": fnum(_spearman(sh, ad), 4)}
+    # 대분류별: 소속 기본부문의 평균 절대 차이(집계 편의가 큰 산업군)
+    groups = {}
+    for q in rows:
+        groups.setdefault(q["large_code"], []).append(q)
+    gtab = []
+    for gc, mem in groups.items():
+        a = np.array([abs(q["large_diff"]) for q in mem])
+        top = max(mem, key=lambda q: abs(q["large_diff"]))
+        lvl = LV["large"]
+        gi = lvl.idx[gc]
+        gtab.append({"code": gc, "name": mem[0]["large_name"], "n": len(mem), "mean_abs": fnum(a.mean()),
+                     "max_name": top["name"], "max_diff": fnum(top["large_diff"]),
+                     "prod": fnum(mu["large"][gi]),
+                     "int_rate": fnum(safe_div(lvl.Z[:, gi].sum(), lvl.x[gi]) * 100)})
+    gtab.sort(key=lambda g: -g["mean_abs"])
     rows.sort(key=lambda q: -abs(q["large_diff"]))
-    return emit({"n": len(rows), "excluded": len(cls) - len(rows), "summary": summary, "share_test": test, "rows": rows})
+    return emit({"n": len(rows), "excluded": len(cls) - len(rows), "summary": summary, "share_test": test,
+                 "groups": gtab, "rows": rows})
 
 
 def consistency():
@@ -1223,8 +1290,10 @@ def press_check():
                                "ok": abs(round(it[f], 1) - off) <= 0.051})
     notes = {
         "국산 중간투입률": "보도자료 45.2%는 반올림된 중간투입률(58.8%)−수입의존도(13.6%)로 보임. 원자료 정밀값은 45.26%.",
-        "전산업": "통계표의 전산업 취업·고용유발계수(8.163·6.164) 산식은 공개되지 않아 재현 불가(불확실). "
-                 "총취업자÷국산 최종수요(1부문 통합표)로 계산한 8.205·6.196은 보도자료 본문 8.2명·6.2명과 일치.",
+        "전산업": "통계표의 2023년 전산업 취업·고용유발계수 8.163·6.164는 2023년 취업·고용계수(4.491·3.391)에 "
+                 "2022년 전산업 생산유발계수 1.8175를 곱한 값과 소수 아홉째 자리까지 같습니다(2020~2022년 값은 각 연도 계수로 재현). "
+                 "2023년 생산유발계수 1.827을 곱하면 8.205·6.196으로, 보도자료 본문의 8.2명·6.2명과 일치합니다. "
+                 "따라서 통계표 값은 전년도 생산유발계수가 적용된 것으로 보입니다(추정).",
     }
     for c in checks:
         if c["ok"]:

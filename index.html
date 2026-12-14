@@ -423,6 +423,10 @@
           <div id="pr-cards" class="cards"></div>
           <h3>가격 상승률 상위 20개 부문 <small>%</small></h3>
           <div id="pr-bars" class="bars"></div>
+          <div id="pr-usage-wrap" hidden>
+            <h3>이 수입품은 어디에 쓰이나 <small>수입액의 용도별 비중 — 소비자물가 영향이 작은 이유를 확인</small></h3>
+            <div class="scroll"><table id="pr-usage"></table></div>
+          </div>
           <div class="table-tools"><button type="button" class="ghost" data-csv="pr-table">CSV 다운로드</button></div>
           <div class="scroll tall"><table id="pr-table"></table></div>
         </div>
@@ -436,6 +440,9 @@
           <p id="prb-status" role="status" class="status"></p>
           <div id="prb-result" hidden>
             <div id="prb-cards" class="cards"></div>
+            <h3>수입액(가로)과 소비자물가 영향(세로) <small>두 축 모두 로그 눈금 · 점선은 수입액 1위 품목과 같은 민감도</small></h3>
+            <div id="prb-scatter"></div>
+            <p id="prb-note" class="unit-note"></p>
             <div class="table-tools"><button type="button" class="ghost" data-csv="prb-table">CSV 다운로드</button></div>
             <div class="scroll tall"><table id="prb-table"></table></div>
           </div>
@@ -474,6 +481,8 @@
           <div id="cpb-result" hidden>
             <div class="scroll"><table id="cpb-sum"></table></div>
             <p id="cpb-note" class="unit-note"></p>
+            <h3>대분류 산업군별 집계 편의 <small>소속 기본부문의 대분류 차이 절댓값 평균</small></h3>
+            <div class="scroll"><table id="cpb-groups"></table></div>
             <div class="table-tools"><button type="button" class="ghost" data-csv="cpb-table">CSV 다운로드</button></div>
             <div class="scroll tall"><table id="cpb-table"></table></div>
           </div>

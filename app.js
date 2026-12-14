@@ -55,7 +55,7 @@ function startWorker() {
     if (d.type === 'status') { setStatus('status', d.text); if (d.pct != null) progress(d.pct); return; }
     const p = state.pending.get(d.id); if (!p) return;
     state.pending.delete(d.id);
-    d.ok ? p.resolve(d.result) : p.reject(new Error(d.error));
+    d.ok ? p.resolve(d.result) : p.reject(new Error(String(d.error).replace(/^(ValueError|KeyError|IndexError|TypeError|LinAlgError):\s*/, '')));
   };
   state.worker.onerror = (e) => {
     for (const p of state.pending.values()) p.reject(new Error(e.message || 'Worker 실행 오류'));
@@ -255,7 +255,8 @@ function drawTable(table) {
     cols.map((c) => {
       const v = r[c.key];
       const txt = c.fmt ? c.fmt(v, r) : c.num ? fmt(v, c.d ?? 0) : (v ?? '');
-      return el('td', { class: [(c.num ? 'num' : ''), c.cls ? c.cls(v, r) : ''].join(' ').trim() || null }, txt);
+      const wrap = !c.num && /name|label/.test(c.key) ? 'txt' : '';   // 긴 이름은 줄바꿈해 표 폭을 줄임
+      return el('td', { class: [(c.num ? 'num' : wrap), c.cls ? c.cls(v, r) : ''].join(' ').trim() || null }, txt);
     }))));
   const cap = table.querySelector('caption');
   table.replaceChildren(...(cap ? [cap] : []), thead, tbody);
@@ -269,7 +270,7 @@ document.addEventListener('click', (e) => {
   const b = e.target.closest('[data-csv]'); if (!b) return;
   const t = $(b.dataset.csv); if (!t || !t._rows) return;
   const cols = t._cols;
-  const lines = [cols.map((c) => csvCell(c.label)).join(','), ...t._rows.map((r) => cols.map((c) => csvCell(r[c.key])).join(','))];
+  const lines = [cols.map((c) => csvCell(c.csvLabel || c.label)).join(','), ...t._rows.map((r) => cols.map((c) => csvCell(r[c.key])).join(','))];
   const blob = new Blob(['﻿' + lines.join('\r\n')], { type: 'text/csv;charset=utf-8' });
   const url = URL.createObjectURL(blob);
   const a = el('a', { href: url, download: 'io-2023-' + (state.active || '') + '-' + b.dataset.csv + '.csv' });
@@ -604,20 +605,23 @@ async function renderFd() {
   fdInsight(d);
   const cols = [
     { key: 'name', label: '최종수요 항목' },
-    { key: 'fd_domestic', label: '국산 최종수요(백만원)', num: true }, { key: 'fd_total', label: '국산+수입(백만원)', num: true },
-    { key: 'prod', label: '생산유발액', num: true }, { key: 'prod_coef', label: '생산유발계수', num: true, d: 3 }, { key: 'prod_dep', label: '생산유발의존도(%)', num: true, d: 1 },
-    { key: 'va', label: '부가가치유발액', num: true }, { key: 'va_coef', label: '부가가치유발계수', num: true, d: 3 }, { key: 'va_dep', label: '부가가치유발의존도(%)', num: true, d: 1 },
-    { key: 'imp', label: '수입유발액', num: true }, { key: 'imp_coef', label: '수입유발계수', num: true, d: 3 }, { key: 'imp_dep', label: '수입유발의존도(%)', num: true, d: 1 },
+    { key: 'fd_domestic', label: '국산 최종수요(조원)', csvLabel: '국산 최종수요(백만원)', num: true, fmt: (v) => fmt(v / 1e6, 1) }, { key: 'fd_total', label: '국산+수입(조원)', csvLabel: '국산+수입(백만원)', num: true, fmt: (v) => fmt(v / 1e6, 1) },
+    { key: 'prod', label: '생산유발액(조원)', csvLabel: '생산유발액(백만원)', num: true, fmt: (v) => fmt(v / 1e6, 1) }, { key: 'prod_coef', label: '생산유발계수', num: true, d: 3 }, { key: 'prod_dep', label: '생산유발의존도(%)', num: true, d: 1 },
+    { key: 'va', label: '부가가치유발액(조원)', csvLabel: '부가가치유발액(백만원)', num: true, fmt: (v) => fmt(v / 1e6, 1) }, { key: 'va_coef', label: '부가가치유발계수', num: true, d: 3 }, { key: 'va_dep', label: '부가가치유발의존도(%)', num: true, d: 1 },
+    { key: 'imp', label: '수입유발액(조원)', csvLabel: '수입유발액(백만원)', num: true, fmt: (v) => fmt(v / 1e6, 1) }, { key: 'imp_coef', label: '수입유발계수', num: true, d: 3 }, { key: 'imp_dep', label: '수입유발의존도(%)', num: true, d: 1 },
   ];
   if (d.employment) cols.push({ key: 'emp_coef', label: '취업유발계수(명/10억원)' + (d.employment_exact ? '' : '*'), num: true, d: 2 },
     { key: 'wage_coef', label: '고용유발계수(명/10억원)' + (d.employment_exact ? '' : '*'), num: true, d: 2 },
+    { key: 'emp', label: '취업유발(명)' + (d.employment_exact ? '' : '*'), num: true },
     { key: 'emp_dep', label: '취업유발비중(%)', num: true, d: 1 });
   makeTable($('fd-table'), cols, d.items, { nosort: true, rowClass: (r) => (r.name === '최종수요계' ? 'total' : r.sub ? 'sub' : null) });
   renderBars($('fd-bars'), d.sector.slice(0, 15).map((r) => ({ label: r.code + ' ' + r.name, value: r.prod, direct: r.fd })),
     { unit: '백만원', inner: 'direct', innerLabel: '해당 부문 국산 최종수요(직접)', outerLabel: '생산유발액(직접+간접)' });
   const scols = [{ key: 'code', label: '코드' }, { key: 'name', label: '부문' }, { key: 'fd', label: item + ' 국산(백만원)', num: true },
+    { key: 'fd_share', label: '금액 비중(%)', num: true, d: 1, title: '선택 항목 국산 최종수요 합계에서 이 부문이 차지하는 비중' },
     { key: 'prod', label: '생산유발액', num: true }, { key: 'va', label: '부가가치유발액', num: true }, { key: 'imp', label: '수입유발액', num: true }];
-  if (d.employment) scols.push({ key: 'emp', label: '취업유발(명)' + (d.employment_exact ? '' : '*'), num: true });
+  if (d.employment) scols.push({ key: 'emp', label: '취업유발(명)' + (d.employment_exact ? '' : '*'), num: true },
+    { key: 'emp_share', label: '취업유발 비중(%)', num: true, d: 1, title: '선택 항목이 유발한 전체 취업자 중 이 부문에서 생긴 비중' });
   scols.push({ key: 'direct_ratio', label: item + ' ÷ 총산출(%)', num: true, d: 1, title: '수출이면 수출률(직접 수출 ÷ 총산출)' },
     { key: 'dep_ratio', label: '유발의존도(%)', num: true, d: 1, title: '이 항목이 유발한 생산(직접+간접) ÷ 총산출' });
   makeTable($('fd-sector'), scols, d.sector, { sort: { key: 'prod', dir: 'desc' } });
@@ -729,7 +733,13 @@ $('pr-run').addEventListener('click', async () => {
     priceInsight(r);
     renderBars($('pr-bars'), r.rows.slice(0, 20).map((x) => ({ label: x.code + ' ' + x.name, value: x.dp })), { unit: '%', d: 3, outerLabel: '가격 상승률' });
     makeTable($('pr-table'), [{ key: 'code', label: '코드' }, { key: 'name', label: '부문' },
-      { key: 'dp', label: '가격 상승률(%)', num: true, d: 4 }, { key: 'output', label: '총산출(백만원)', num: true }], r.rows);
+      { key: 'dp', label: '가격 상승률(%)', num: true, d: 4 },
+      { key: 'cons_contrib', label: '소비자물가 기여(%p)', num: true, d: 4, title: '이 부문 가격 상승 × 가계소비 비중 — 모두 더하면 소비자물가 영향' },
+      { key: 'cons_contrib_share', label: '기여 비중(%)', num: true, d: 1, title: '소비자물가 영향 전체에서 이 부문이 차지하는 비중' },
+      { key: 'output', label: '총산출(백만원)', num: true }], r.rows, { sort: { key: 'dp', dir: 'desc' } });
+    $('pr-usage-wrap').hidden = !r.usage;
+    if (r.usage) makeTable($('pr-usage'), [{ key: 'name', label: '용도' }, { key: 'value', label: '수입액(백만원)', num: true },
+      { key: 'share', label: '비중(%)', num: true, d: 1 }], r.usage, { nosort: true });
   } catch (e) { setStatus('pr-status', '계산 실패: ' + e.message); }
 });
 
@@ -739,22 +749,95 @@ function drawPrb() {
   const s = d.summary; const goods = $('prb-goods').checked;
   const rows = (goods ? d.rows.filter((r) => r.goods) : d.rows).map((r) => ({ ...r,
     rk: goods ? r.cons_rank : r.cons_rank_all, irk: goods ? r.imp_rank : r.imp_rank_all, imp_tril: r.imports / 1e6 }));
-  const top = rows[0];
+  const top = rows[0]; const tot = goods ? s.total_goods : s.total_all;
   $('prb-cards').replaceChildren(...[
     ['분석한 수입품', goods ? s.n_goods : s.n_all, '개', 0],
     ['수입액과 물가 영향의 순위상관', goods ? s.spearman_goods : s.spearman_all, 'Spearman', 2],
     ['소비자물가 영향 1위: ' + (top ? top.name : '-'), top ? top.consumer : null, '% 상승', 3],
-  ].map(([k, v, u, dd], i) => el('div', { class: i === 2 ? 'card key' : 'card' }, el('span', { class: 'k', text: k }),
+    ['모든 ' + (goods ? '수입 상품' : '수입품') + '이 동시에 ' + fmt(s.rate, 0) + '% 오르면', tot.consumer, '% 소비자물가 상승', 2],
+    ['그중 직접 경로(가계가 수입품을 그대로 구입)', tot.direct_share, '% (나머지는 생산비용 경로)', 1],
+  ].map(([k, v, u, dd], i) => el('div', { class: i === 3 ? 'card key' : 'card' }, el('span', { class: 'k', text: k }),
     el('span', { class: 'v', text: fmt(v, dd) }), el('span', { class: 'u', text: u }))));
+  $('prb-note').textContent = '선형 모형이므로 여러 수입품이 동시에 오를 때의 영향은 품목별 영향의 합과 같습니다(' + fmt(tot.consumer, 3)
+    + '% = 직접 ' + fmt(tot.direct, 3) + '%p + 생산비용 ' + fmt(tot.indirect, 3) + '%p). 이때 생산자물가는 ' + fmt(tot.producer, 2) + '% 오릅니다.';
+  const cut = drawPrbScatter(rows, s.bench);
+  if (cut) $('prb-note').textContent += ' 산점도에서는 수입액 100억원 미만이거나 물가 영향이 최댓값의 10만분의 1 미만인 ' + cut + '개 품목을 생략했습니다(표에는 모두 있음).';
   makeTable($('prb-table'), [
     { key: 'rk', label: '순위', num: true }, { key: 'name', label: '수입품' },
     { key: 'consumer', label: '소비자물가 영향(%)', num: true, d: 3 }, { key: 'direct', label: '직접 경로', num: true, d: 3 },
     { key: 'indirect', label: '생산비용 경로', num: true, d: 3 },
+    { key: 'direct_share', label: '직접 경로 비중(%)', num: true, d: 1 },
     { key: 'imp_tril', label: '수입액(조원)', num: true, d: 1 }, { key: 'irk', label: '수입액 순위', num: true },
     { key: 'rel_bench', label: s.bench.name + ' 대비 민감도(배)', num: true, d: 2, title: '수입 1조원당 소비자물가 영향을 수입액 1위 품목과 비교' },
     { key: 'producer', label: '생산자물가 영향(%)', num: true, d: 3 }, { key: 'per_tril', label: '수입 1조원당 영향(%)', num: true, d: 4 },
     { key: 'code', label: '코드' },
   ], rows, { sort: { key: 'consumer', dir: 'desc' } });
+}
+function drawPrbScatter(rows, bench) {
+  const box = $('prb-scatter');
+  const pos = rows.filter((r) => r.imports > 0 && r.consumer > 0);
+  if (pos.length < 3) { box.replaceChildren(); return; }
+  const lg = Math.log10;
+  // 축 범위: 소비자물가 영향 최댓값 아래 5자리(10만 배), 수입액 100억원 이상 — 극히 작은 값이 축을 늘리지 않도록
+  const y1 = Math.ceil(lg(Math.max(...pos.map((r) => r.consumer)))), y0 = y1 - 5;
+  const x1 = Math.ceil(lg(Math.max(...pos.map((r) => r.imp_tril)))), x0 = -2;
+  const data = pos.filter((r) => lg(r.consumer) >= y0 && lg(r.imp_tril) >= x0);
+  const W = 680, H = 440, m = { l: 62, r: 20, t: 14, b: 46 };
+  const X = (v) => m.l + (lg(v) - x0) / (x1 - x0) * (W - m.l - m.r);
+  const Y = (v) => H - m.b - (lg(v) - y0) / (y1 - y0) * (H - m.t - m.b);
+  const NS = 'http://www.w3.org/2000/svg';
+  const s = (tag, a, t) => { const e = document.createElementNS(NS, tag); for (const [k, v] of Object.entries(a || {})) e.setAttribute(k, v); if (t != null) e.textContent = t; return e; };
+  const SUP = { '-': '⁻', 0: '⁰', 1: '¹', 2: '²', 3: '³', 4: '⁴', 5: '⁵', 6: '⁶', 7: '⁷', 8: '⁸', 9: '⁹' };
+  const tick = (p) => (p >= -3 && p <= 3 ? (p >= 0 ? String(10 ** p) : (10 ** p).toFixed(-p)) : '10' + String(p).split('').map((ch) => SUP[ch]).join(''));
+  const svg = s('svg', { viewBox: `0 0 ${W} ${H}`, role: 'img', 'aria-label': '수입액과 소비자물가 영향 산점도(로그 눈금)' });
+  for (let p = x0; p <= x1; p++) { const x = X(10 ** p); svg.append(s('line', { class: 'axis', x1: x, x2: x, y1: m.t, y2: H - m.b }), s('text', { x, y: H - m.b + 16, 'text-anchor': 'middle' }, tick(p))); }
+  for (let p = y0; p <= y1; p++) { const y = Y(10 ** p); svg.append(s('line', { class: 'axis', x1: m.l, x2: W - m.r, y1: y, y2: y }), s('text', { x: m.l - 6, y: y + 4, 'text-anchor': 'end' }, tick(p))); }
+  svg.append(s('text', { class: 'ttl', x: (W + m.l) / 2, y: H - 8, 'text-anchor': 'middle' }, '수입액(조원, 로그 눈금) →'));
+  const yc = (H - m.b + m.t) / 2;
+  svg.append(s('text', { class: 'ttl', x: 14, y: yc, 'text-anchor': 'middle', transform: `rotate(-90 14 ${yc})` }, '소비자물가 영향(%, 로그 눈금) →'));
+  // 기준선: 수입액 1위 품목과 같은 민감도(수입 1조원당 영향) — 선 위는 같은 수입액에 비해 물가를 더 움직이는 품목
+  const b = data.find((r) => r.code === bench.code);
+  if (b) {
+    const k = b.consumer / b.imp_tril;
+    const xa = Math.max(10 ** x0, 10 ** y0 / k), xb = Math.min(10 ** x1, 10 ** y1 / k);
+    if (xb > xa) {
+      svg.append(s('line', { class: 'ref', x1: X(xa), y1: Y(k * xa), x2: X(xb), y2: Y(k * xb) }));
+      const xm = 10 ** (lg(xa) + (lg(xb) - lg(xa)) * 0.3);
+      svg.append(s('text', { class: 'note', x: X(xm) + 8, y: Y(k * xm) + 16, 'text-anchor': 'start' }, '점선: ' + josa(bench.name, '과', '와') + ' 같은 민감도'));
+    }
+  }
+  // 이름을 붙일 품목: 수입액 상위 8 + 물가 영향 상위 3 + (수입 5조원 이상 중) 민감도 상위 2
+  const top = (arr, f, n) => [...arr].sort((a, c) => f(c) - f(a)).slice(0, n);
+  const hi = new Set([...top(data, (r) => r.imports, 8), ...top(data, (r) => r.consumer, 3),
+    ...top(data.filter((r) => r.imp_tril >= 5), (r) => r.rel_bench || 0, 2)].map((r) => r.code));
+  const ordered = [...data].sort((a, c) => (hi.has(a.code) ? 1 : 0) - (hi.has(c.code) ? 1 : 0));
+  for (const r of ordered) {
+    const on = hi.has(r.code);
+    const c = s('circle', { class: 'dot' + (on ? ' hi' : ''), cx: X(r.imp_tril), cy: Y(r.consumer), r: on ? 5 : 3.5 });
+    c.addEventListener('mousemove', (e) => showTip(e, '<b>' + esc(r.code + ' ' + r.name) + '</b><br>수입액 ' + fmt(r.imp_tril, 2) + '조원 · 소비자물가 '
+      + fmt(r.consumer, 4) + '%<br>직접 경로 ' + fmt(r.direct_share, 1) + '% · ' + esc(bench.name) + ' 대비 ' + fmt(r.rel_bench, 2) + '배'));
+    c.addEventListener('mouseleave', hideTip);
+    svg.append(c);
+  }
+  // 이름표: 겹치면 위·아래로 비켜 놓음
+  const boxes = [];
+  const hits = (bx) => boxes.some((o) => bx.x < o.x + o.w && o.x < bx.x + bx.w && bx.y < o.y + o.h && o.y < bx.y + bx.h);
+  for (const r of top(data.filter((q) => hi.has(q.code)), (q) => q.consumer, 99)) {
+    const cx = X(r.imp_tril), cy = Y(r.consumer);
+    const w = 11 * [...r.name].length * 0.95 + 4, h = 13;
+    const left = cx + w + 10 > W - m.r;
+    let placed = null;
+    for (const dy of [-6, 14, -20, 28, -34, 42]) {
+      const bx = { x: left ? cx - 8 - w : cx + 8, y: cy + dy - h + 3, w, h };
+      if (!hits(bx)) { placed = { bx, dy }; break; }
+    }
+    if (!placed) continue;
+    boxes.push(placed.bx);
+    svg.append(s('text', { class: 'lab', x: left ? cx - 8 : cx + 8, y: cy + placed.dy, 'text-anchor': left ? 'end' : 'start' }, r.name));
+  }
+  box.replaceChildren(svg);
+  const cut = pos.length - data.length;
+  return cut;
 }
 $('prb-run').addEventListener('click', async () => {
   if (!needLevel('prb-status')) return;
@@ -823,16 +906,23 @@ $('cpb-run').addEventListener('click', async () => {
     $('cpb-result').hidden = false;
     makeTable($('cpb-sum'), [{ key: 'label', label: '상위 분류' }, { key: 'mean_abs', label: '평균 절대 차이(%)', num: true, d: 1 },
       { key: 'over10', label: '10% 넘게 다른 부문(개)', num: true }, { key: 'over10_pct', label: '비율(%)', num: true, d: 0 },
+      { key: 'pos_pct', label: '과대 추정 비율(%)', num: true, d: 1, title: '상위 분류 계수가 기본부문보다 큰 부문의 비율' },
+      { key: 'neg_pct', label: '과소 추정 비율(%)', num: true, d: 1 },
+      { key: 'mean_signed', label: '부호 있는 평균(%)', num: true, d: 2, title: '과대·과소가 상쇄된 평균 차이' },
       { key: 'maxs', label: '최대 과대' }, { key: 'mins', label: '최대 과소' }, { key: 'wmean_abs', label: '산출 가중 평균(%)', num: true, d: 1 }],
     d.summary.map((s) => ({ ...s, maxs: '+' + fmt(s.max, 1) + '% (' + s.max_name + ')', mins: fmt(s.min, 1) + '% (' + s.min_name + ')' })), { nosort: true });
     const t = d.share_test;
     $('cpb-note').textContent = '산출이 있는 기본부문 ' + d.n + '개(산출이 0인 ' + d.excluded + '개 제외)를 비교했습니다. 대분류 안에서 산출 비중이 '
       + fmt(t.threshold, 0) + '% 이상인 ' + t.n_hi + '개 부문의 평균 절대 차이는 ' + fmt(t.mean_hi, 1) + '%, ' + fmt(t.threshold, 0) + '% 미만인 '
       + t.n_lo + '개는 ' + fmt(t.mean_lo, 1) + '%이며, 비중과 절대 차이의 순위상관(Spearman)은 ' + fmt(t.spearman, 2) + '입니다.';
+    makeTable($('cpb-groups'), [{ key: 'code', label: '대분류' }, { key: 'name', label: '산업군' }, { key: 'n', label: '기본부문 수', num: true },
+      { key: 'mean_abs', label: '평균 절대 차이(%)', num: true, d: 1 }, { key: 'int_rate', label: '대분류 중간투입률(%)', num: true, d: 1 },
+      { key: 'prod', label: '대분류 생산유발계수', num: true, d: 3 }, { key: 'max_name', label: '차이가 가장 큰 기본부문' },
+      { key: 'max_diff', label: '그 부문의 차이(%)', num: true, d: 1 }], d.groups, { sort: { key: 'mean_abs', dir: 'desc' } });
     makeTable($('cpb-table'), [{ key: 'code', label: '코드' }, { key: 'name', label: '기본부문' },
-      { key: 'basic', label: '기본부문 계수', num: true, d: 3 },
-      { key: 'small', label: '소분류 계수', num: true, d: 3 }, { key: 'small_diff', label: '소분류 차이(%)', num: true, d: 1 },
-      { key: 'mid', label: '중분류 계수', num: true, d: 3 }, { key: 'mid_diff', label: '중분류 차이(%)', num: true, d: 1 },
+      { key: 'basic', label: '기본부문 계수', num: true, d: 3 }, { key: 'int_rate', label: '중간투입률(%)', num: true, d: 1 },
+      { key: 'small_diff', label: '소분류 차이(%)', num: true, d: 1, title: '소분류 계수 대비' },
+      { key: 'mid_diff', label: '중분류 차이(%)', num: true, d: 1 },
       { key: 'large_name', label: '소속 대분류' }, { key: 'large', label: '대분류 계수', num: true, d: 3 },
       { key: 'large_diff', label: '대분류 차이(%)', num: true, d: 1 }, { key: 'large_share', label: '대분류 내 산출 비중(%)', num: true, d: 1 }],
     d.rows, { sort: { key: 'large_diff', dir: 'desc' } });
@@ -902,7 +992,7 @@ const topBy = (rows, k, n = 1, asc = false) => rows.filter((r) => r[k] != null).
 const nm = (r) => r.name;
 // 받침에 맞는 조사(이/가 등)
 function josa(word, withBatchim, without) {
-  const c = String(word).trim().slice(-1).charCodeAt(0);
+  const c = String(word).trim().replace(/\s*\([^()]*\)$/, '').slice(-1).charCodeAt(0);   // 끝의 괄호 설명은 건너뜀
   if (c >= 0xac00 && c <= 0xd7a3) return word + ((c - 0xac00) % 28 ? withBatchim : without);
   return word + withBatchim + '(' + without + ')';
 }
@@ -977,6 +1067,14 @@ async function linkageInsight(d) {
   const buyer = d.sales.find((r) => r.code !== d.code) || d.sales[0];
   const fdTop = d.fd.slice().sort((a, b) => b.total - a.total)[0];
   const quad = (mu.rows.find((r) => r.code === d.code) || {}).quadrant;
+  if (s.zero) {   // 국내 산출 0(수입만): 투입구조·유발계수는 정의되지 않음, 판매처(수입품 포함 수요)만 의미가 있음
+    insight('lk-insight', d.name + ' 핵심 요약', [
+      { k: '투입 구조', v: '국내 생산 없음', t: '총산출 0 · 전량 수입이라 투입계수·부가가치율을 계산하지 않음' },
+      { k: '최대 판매처', v: buyer ? buyer.name : '—', t: ['수입품이 중간재로 쓰이는 비율 ', { b: pc(Math.min(s.int_dem_rate, 100)) }, fdTop && fdTop.total > 0 ? ' · 최종수요는 ' + josa(fdTop.name, '이', '가') + ' 최대' : ''] },
+      { k: '생산유발계수', v: '계산 불가', t: '국내 생산 없음(수입만) — 08 가격파급효과의 「수입품 가격 상승」으로 분석' },
+    ], LEVEL_LABEL[state.active]);
+    return;
+  }
   insight('lk-insight', d.name + ' 핵심 요약', [
     { k: '투입 구조', v: '중간투입 ' + pc(s.int_rate), t: ['부가가치 ', { b: pc(s.va_rate) }, ' · 중간재 국산화율 ' + pc(s.dom_rate) + ' · 총산출 ' + jo(s.output)] },
     inp ? { k: '최대 투입 상품', v: inp.name, t: ['투입계수 ', { b: fmt(inp.coef, 3) }, self && self.total > inp.total ? ' · 자기 부문 제품(' + fmt(self.coef, 3) + ') 다음' : ''] } : null,
@@ -1131,7 +1229,9 @@ async function chatFindSectors(q, key) {
   const out = Object.fromEntries(st.rows.map((r) => [r.code, r]));
   const res = [];
   for (const f of found) {
-    const cands = f.codes.filter((c) => out[c]).sort((a, b) => out[b].output - out[a].output);
+    let cands = f.codes.filter((c) => out[c]).sort((a, b) => out[b].output - out[a].output);
+    const own = cands.filter((c) => out[c].name.includes(f.word));   // 이름에 그 단어가 직접 들어간 부문을 우선
+    if (own.length) cands = own;
     if (!cands.length || res.some((r) => r.code === cands[0])) continue;
     res.push({ code: cands[0], name: out[cands[0]].name, word: f.word, split: cands.length > 1 ? cands.length : 0 });
   }
@@ -1175,6 +1275,9 @@ async function chatAnswer(q) {
   if (sec && /(분류\s*별|분류\s*수준|집계|분류마다|분류에\s*따라)/.test(qn)) return chatCompare(sec, amt);
   // 2) 가격 파급: 비율 + 가격·물가 단어
   if (pct != null && /(가격|물가|오르|상승|인상|올라|비싸|임금|인건비|월급)/.test(qn)) return chatPrice(qn, pct, sec, key, lvl, splitNote);
+  // 2-1) 최종수요 항목(수출·소비·투자)이 만든 일자리·생산 — 산업 이름 없이 물을 때
+  const fdItem = chatFdItem(qn);
+  if (fdItem && amt == null && !sec && !/(순위|상위|하위|가장|높은|낮은|큰|많은)/.test(qn)) return chatFd(fdItem, qn, key, lvl);
   // 3) 수요충격: 금액 + 산업
   if (amt != null && sec) return chatSim(sec, amt, key, lvl, splitNote, secs);
   // 4) 두 산업 이상 비교
@@ -1193,8 +1296,48 @@ async function chatAnswer(q) {
   return chatHelp('질문을 이해하지 못했어요. 산업 이름과 궁금한 지표를 함께 적어 주세요.');
 }
 
+function chatFdItem(q) {
+  if (/최종\s*수요/.test(q)) return '최종수요계';
+  if (/수출/.test(q)) return '수출';
+  if (/(민간|가계)\s*소비/.test(q)) return '민간소비지출';
+  if (/정부\s*소비/.test(q)) return '정부소비지출';
+  if (/소비/.test(q)) return '소비';
+  if (/(민간|설비)\s*투자/.test(q)) return '민간고정자본형성';
+  if (/정부\s*투자/.test(q)) return '정부고정자본형성';
+  if (/투자/.test(q)) return '투자';
+  return null;
+}
+async function chatFd(item, qn, key, lvl) {
+  const d = await getCached('fd', 'fd_effects', [key, item]);
+  const it = d.items.find((r) => r.name === item), all = d.items.find((r) => r.name === '최종수요계');
+  const what = /(일자리|고용|취업|일하는|근로)/.test(qn) ? 'emp' : /부가가치/.test(qn) ? 'va' : /수입/.test(qn) ? 'imp' : 'prod';
+  const star = d.employment_exact ? '' : ' (근사치)';
+  const out = [];
+  if (what === 'emp' && d.employment) {
+    out.push(cP('2023년 ' + josa(item, '이', '가') + ' 직접·간접으로 만든 일자리는 ', { b: '약 ' + fmt(it.emp / 1e4, 0) + '만 명' },
+      '으로, 최종수요 전체가 유발한 취업자 ' + fmt(all.emp / 1e4, 0) + '만 명의 ', { b: pc(it.emp_dep) }, '입니다 (' + lvl + ' 기준' + star + ').'));
+  } else {
+    const nm = { emp: '생산', prod: '생산', va: '부가가치', imp: '수입' }[what], k = what === 'emp' ? 'prod' : what;
+    out.push(cP('2023년 ' + josa(item, '이', '가') + ' 유발한 ' + josa(nm, '은', '는') + ' ', { b: K(it[k]) }, '으로, 최종수요 전체가 유발한 ' + nm + '의 ', { b: pc(it[k + '_dep']) }, '입니다 (' + lvl + ' 기준).'));
+  }
+  out.push(cCards([
+    { k: item + '(국산)', v: K(it.fd_domestic), t: '수입 포함 ' + K(it.fd_total) },
+    { k: '생산유발', v: K(it.prod), t: '계수 ' + fmt(it.prod_coef, 3) + '배' },
+    { k: '부가가치유발', v: K(it.va), t: '계수 ' + fmt(it.va_coef, 3) },
+    d.employment ? { k: '취업유발', v: fmt(it.emp / 1e4, 1) + '만 명', t: '10억원당 ' + fmt(it.emp_coef, 1) + '명' + star } : null,
+  ]));
+  const g = d.groups.filter((r) => r.name !== '합계');
+  const metric = what === 'emp' && d.employment ? 'emp' : 'prod';
+  out.push(cP('산업군별로 나누면 다음과 같습니다.'));
+  out.push(cTable([{ key: 'name', label: '산업군' }, { key: 'fd_share', label: item + ' 금액 비중', num: true, fmt: (v) => pc(v) },
+    { key: metric + '_share', label: (metric === 'emp' ? '취업유발' : '생산유발') + ' 비중', num: true, fmt: (v) => pc(v) }], g));
+  const top = [...d.sector].sort((a, b) => (b[metric] || 0) - (a[metric] || 0)).slice(0, 5);
+  out.push(cP((metric === 'emp' ? '일자리가' : '생산이') + ' 가장 많이 생긴 부문: ' + top.map((r) => r.name + ' ' + (metric === 'emp' ? fmt(r.emp / 1e4, 1) + '만 명' : K(r.prod))).join(', ') + '.'));
+  out.push(cGo('06 최종수요 항목별에서 자세히 보기', 'fd', () => { $('fd-item').value = item; }));
+  return out;
+}
 function chatExamples() {
-  const ex = ['반도체 수출이 1조 줄면 일자리는?', '자동차 생산유발계수', '유가 10% 오르면 물가는?', '건설이랑 금융 비교', '부가가치율 높은 산업', '집적회로 분류별로 비교', '임금이 5% 오르면?'];
+  const ex = ['반도체 수출이 1조 줄면 일자리는?', '수출이 만든 일자리는?', '자동차 생산유발계수', '유가 10% 오르면 물가는?', '건설이랑 금융 비교', '부가가치율 높은 산업', '집적회로 분류별로 비교', '임금이 5% 오르면?'];
   return el('div', { class: 'chat-chips' }, ex.map((t) => el('button', { type: 'button', class: 'chip', onclick: () => chatSend(t) }, t)));
 }
 function chatHelp(lead) {
@@ -1202,6 +1345,7 @@ function chatHelp(lead) {
     el('ul', { class: 'chat-list' },
       el('li', null, el('b', { text: '산업 정보' }), ' — 「자동차 생산유발계수」 「농업 영향력계수」'),
       el('li', null, el('b', { text: '수요 변화' }), ' — 「반도체 수출이 1조 줄면?」 「건설 투자 5천억 늘면?」'),
+      el('li', null, el('b', { text: '최종수요 항목' }), ' — 「수출이 만든 일자리는?」 「소비가 유발한 부가가치는?」'),
       el('li', null, el('b', { text: '가격 파급' }), ' — 「유가 10% 오르면 물가는?」 「임금이 5% 오르면?」'),
       el('li', null, el('b', { text: '비교·순위' }), ' — 「건설이랑 금융 비교」 「수입의존도 높은 산업」'),
       el('li', null, el('b', { text: '분류 비교' }), ' — 「집적회로 분류별로 비교」')),
@@ -1211,6 +1355,10 @@ function chatHelp(lead) {
 async function chatProfile(sec, metric, key, lvl, splitNote) {
   const [st, mu] = await Promise.all([getCached('structure', 'structure', [key]), getCached('mult', 'multipliers', [key])]);
   const s = st.rows.find((r) => r.code === sec.code), m = mu.rows.find((r) => r.code === sec.code);
+  if (m.zero) return [cP({ b: sec.name }, '(' + sec.code + ')' + josa(sec.name, '은', '는').slice(sec.name.length) + ' 국내 산출이 0인 부문(', { b: '국내 생산 없음, 수입만 있음' },
+    ')이라 생산·부가가치·취업 유발계수와 영향력·감응도를 계산할 수 없습니다.'), splitNote(sec),
+    cNote('이 부문은 수입품 가격 상승의 물가 파급으로 분석하세요. 예: 「' + sec.name + ' 가격 10% 오르면 물가는?」'),
+    cGo('08 가격파급효과에서 수입품 가격 상승 계산', 'price', () => { $('pr-mode').value = 'import'; $('pr-q').value = sec.name; $('pr-q').dispatchEvent(new Event('input')); })];
   const live = mu.rows.filter((r) => !r.zero).sort((a, b) => b.prod - a.prod);
   const rank = live.findIndex((r) => r.code === sec.code) + 1;
   const out = [];
