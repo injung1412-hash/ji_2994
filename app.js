@@ -833,7 +833,9 @@ function drawPrbScatter(rows, bench) {
     }
     if (!placed) continue;
     boxes.push(placed.bx);
-    svg.append(s('text', { class: 'lab', x: left ? cx - 8 : cx + 8, y: cy + placed.dy, 'text-anchor': left ? 'end' : 'start' }, r.name));
+    const lx = left ? cx - 8 : cx + 8;
+    if (placed.dy !== -6) svg.append(s('line', { class: 'lead', x1: cx, y1: cy, x2: lx, y2: cy + placed.dy - 4 }));   // 비켜 놓은 이름표는 점과 선으로 연결
+    svg.append(s('text', { class: 'lab', x: lx, y: cy + placed.dy, 'text-anchor': left ? 'end' : 'start' }, r.name));
   }
   box.replaceChildren(svg);
   const cut = pos.length - data.length;

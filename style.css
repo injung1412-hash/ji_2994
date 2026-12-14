@@ -375,5 +375,6 @@ body:not(.has-data) .needs-data{display:none}
 #prb-scatter .axis{stroke:var(--line-soft)}
 #prb-scatter text{fill:var(--muted);font:11px var(--font-num)}
 #prb-scatter text.lab{fill:var(--ink);font:600 11px var(--font-body)}
+#prb-scatter .lead{stroke:var(--ink-2);stroke-width:.8}
 #prb-scatter text.note{fill:var(--muted);font:11px var(--font-body)}
 #prb-scatter text.ttl{fill:var(--ink-2);font:600 12px var(--font-body)}
